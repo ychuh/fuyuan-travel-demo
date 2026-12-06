@@ -75,15 +75,16 @@
   function getSessionUser() {
     try {
       var raw = localStorage.getItem(SESSION_KEY);
+      if (raw === "LOGGED_OUT") return null;
       if (raw) return JSON.parse(raw);
     } catch (e) {}
-    return null;
+    return DEMO_USERS.admin;
   }
 
   function setSessionUser(u) {
     try {
       if (u) localStorage.setItem(SESSION_KEY, JSON.stringify(u));
-      else localStorage.removeItem(SESSION_KEY);
+      else localStorage.setItem(SESSION_KEY, "LOGGED_OUT");
     } catch (e) {}
   }
 

@@ -1,0 +1,26 @@
+{
+  "name": "富元旅行社 FUHYUAN TRAVEL",
+  "short_name": "富元旅遊",
+  "description": "1998 宜蘭羅東創立・甲種旅行社・日本慢旅、護照簽證與國際機票服務",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#0F3554",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 /* Fu Yuan Travel Service PWA Service Worker */
-const CACHE_NAME = "fuyuan-pwa-v1";
+const CACHE_NAME = "fuyuan-pwa-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
+  "./static/manifest.webmanifest",
+  "./static/manifest-storefront.webmanifest",
   "./static/storefront.css",
   "./static/storefront.js",
   "./static/admin.css",

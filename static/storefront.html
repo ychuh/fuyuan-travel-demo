@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="富元旅遊" />
-  <link rel="manifest" href="./static/manifest.webmanifest" />
+  <link rel="manifest" href="./static/manifest-storefront.webmanifest" />
   <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社 FUHYUAN TRAVEL｜1998 宜蘭羅東創立・日本慢旅與證件機票服務</title>
   <link rel="stylesheet" href="/static/storefront.css" />
@@ -46,6 +46,7 @@
             <span>IG</span>
           </a>
         </div>
+        <button type="button" id="btnSfInstallPwa" class="btn-text-size" onclick="sfInstallPwa()">安裝到手機</button>
         <button type="button" id="btnSfFont" class="btn-text-size" onclick="SF.toggleFont()">字級放大</button>
       </div>
     </div>
@@ -366,6 +367,19 @@
 
   <script src="/static/storefront.js"></script>
   <script>
+    var _deferredPwaPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      _deferredPwaPrompt = e;
+    });
+    function sfInstallPwa() {
+      if (_deferredPwaPrompt) {
+        _deferredPwaPrompt.prompt();
+        _deferredPwaPrompt.userChoice.finally(function () { _deferredPwaPrompt = null; });
+      } else {
+        alert("手機安裝方式：\n・iPhone (Safari)：點選下方「分享」圖示 ➔ 選擇「加入主畫面」\n・Android (Chrome)：點選右上角選單 ➔ 選擇「安裝應用程式」或「加到主畫面」");
+      }
+    }
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("./static/sw.js").catch(function () {});
