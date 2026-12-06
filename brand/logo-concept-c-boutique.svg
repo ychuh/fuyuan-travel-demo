@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="title-c desc-c">
+  <title id="title-c">富元旅遊 Fu Yuan Travel — 提案 C：現代精品私旅款（山海一線字標）</title>
+  <desc id="desc-c">鎖定 6–12 人高毛利孝親小包團與 IG Reels 質感版面，以極簡蘭陽山稜、龜山島與太平洋波紋構成精品行旅字標。</desc>
+  <defs>
+    <linearGradient id="goldLineC" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C88A36" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#C88A36" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#C88A36"/>
+      <stop offset="80%" stop-color="#C88A36" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#C88A36" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Minimalist Dawn Halo Circle (Broken gracefully at horizon) -->
+  <path d="M 156 200 A 86 86 0 1 1 324 200"
+        fill="none" stroke="#C88A36" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="282" cy="138" r="12.5" fill="#E5AC5A"/>
+
+  <!-- Distant Taipingshan Mountain Ridge -->
+  <path d="M 74 206
+           C 110 206, 134 160, 168 160
+           C 198 160, 214 188, 238 191"
+        fill="none" stroke="#246353" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- Foreground Guishan Island Minimalist Monoline Contour -->
+  <path class="fy-stroke" d="M 142 208
+           C 184 208, 214 170, 252 170
+           C 278 170, 294 188, 308 192
+           C 319 195, 328 182, 339 184
+           C 350 186, 360 206, 406 206"
+        fill="none" stroke="#0F3554" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Serene Pacific Dual Ripple Lines -->
+  <path d="M 114 224 C 174 215, 226 233, 292 224 C 328 219, 356 221, 378 224"
+        fill="none" stroke="#2B7BB9" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 164 239 C 208 233, 250 245, 304 237"
+        fill="none" stroke="#C88A36" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Single Minimalist Soaring Gull -->
+  <path class="fy-stroke" d="M 216 136 C 224 129, 231 131, 236 137 C 241 131, 248 129, 256 136"
+        fill="none" stroke="#0F3554" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Boutique Red-Ochre Artisan Stamp (Hankō Seal: 蘭陽私旅) -->
+  <g transform="translate(356, 102)">
+    <rect x="0" y="0" width="36" height="36" rx="6" fill="#FAF7F2" stroke="#C94A29" stroke-width="2"/>
+    <text x="18" y="16" text-anchor="middle" font-family="'Noto Serif TC SemiBold', serif" font-size="11.5" font-weight="700" fill="#C94A29">蘭陽</text>
+    <text x="18" y="30" text-anchor="middle" font-family="'Noto Serif TC SemiBold', serif" font-size="11.5" font-weight="700" fill="#C94A29">私旅</text>
+  </g>
+
+  <!-- Wide-Tracked Editorial Logotype -->
+  <text class="fy-wordmark" x="249" y="314"
+        text-anchor="middle"
+        font-family="'Noto Serif TC SemiBold', 'Noto Serif TC', 'Source Han Serif TC', serif"
+        font-size="48"
+        font-weight="600"
+        letter-spacing="18"
+        fill="#0F3554">富元旅遊</text>
+
+  <!-- Fine Gold Hairline Divider -->
+  <line x1="96" y1="342" x2="384" y2="342" stroke="url(#goldLineC)" stroke-width="1.6"/>
+
+  <!-- Boutique Sub-brand & Positioning -->
+  <text class="fy-sub" x="243" y="370"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="13.5"
+        font-weight="600"
+        letter-spacing="5.5"
+        fill="#1C252C">FU YUAN PRIVATE JOURNEYS</text>
+
+  <text x="241" y="400"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="12.5"
+        font-weight="500"
+        letter-spacing="2.8"
+        fill="#C88A36">六人成行 · 孝親私旅 · 1998 羅東起家</text>
+</svg>

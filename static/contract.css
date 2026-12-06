@@ -1,0 +1,232 @@
+/* ==========================================================================
+   富元旅行社 線上國外旅遊定型化契約確認與手寫電子簽名樣式 (static/contract.css)
+   嚴守：0 Emoji、端正合約公文質感、支援手機觸控簽名與 A4 乾淨列印
+   ========================================================================== */
+
+:root {
+  --ct-navy: #0F3554;
+  --ct-navy-dark: #092238;
+  --ct-gold: #C88A36;
+  --ct-terra: #B84527;
+  --ct-green: #1B684A;
+  --ct-bg: #F4F1EA;
+  --ct-paper: #FFFFFF;
+  --ct-ink: #1C252C;
+  --ct-muted: #5A6772;
+  --ct-border: #DCD5C7;
+  --ct-serif: "Noto Serif TC", "PMingLiU", "Georgia", serif;
+  --ct-sans: "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ct-bg);
+  color: var(--ct-ink);
+  font-family: var(--ct-sans);
+  line-height: 1.65;
+}
+
+.ctr-loading {
+  max-width: 560px;
+  margin: 5rem auto;
+  text-align: center;
+  color: var(--ct-muted);
+}
+
+.ctr-topbar {
+  background: var(--ct-navy);
+  color: #FFFFFF;
+  padding: 0.75rem 1.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ctr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.48rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--ct-border);
+  background: #FFFFFF;
+  color: var(--ct-ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ctr-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ctr-btn-primary {
+  background: var(--ct-navy);
+  border-color: var(--ct-navy);
+  color: #FFFFFF;
+}
+
+.ctr-btn-terra {
+  background: var(--ct-terra);
+  border-color: var(--ct-terra);
+  color: #FFFFFF;
+}
+
+.ctr-sheet {
+  max-width: 920px;
+  margin: 1.5rem auto 3rem;
+  background: var(--ct-paper);
+  border: 1px solid var(--ct-border);
+  border-top: 5px solid var(--ct-navy);
+  border-radius: 6px;
+  padding: 2.2rem 2.5rem;
+  box-shadow: 0 8px 26px rgba(15, 53, 84, 0.06);
+}
+
+@media (max-width: 680px) {
+  .ctr-sheet {
+    margin: 0.75rem;
+    padding: 1.35rem 1.15rem;
+  }
+}
+
+.ctr-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--ct-navy);
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.35rem;
+}
+
+.ctr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ctr-badge.pending {
+  background: #FEF6E7;
+  border: 1px solid #E5C384;
+  color: #8A5810;
+}
+
+.ctr-badge.signed {
+  background: #EAF6F0;
+  border: 1px solid #A4D4BE;
+  color: var(--ct-green);
+}
+
+.ctr-sec-title {
+  font-family: var(--ct-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ct-navy);
+  border-left: 4px solid var(--ct-gold);
+  padding-left: 0.65rem;
+  margin: 1.4rem 0 0.65rem;
+}
+
+.ctr-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.2rem;
+  background: #FAF8F3;
+  border: 1px solid var(--ct-border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .ctr-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ctr-clause-box {
+  background: #FCFAF7;
+  border: 1px solid var(--ct-border);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  font-size: 0.9rem;
+  white-space: pre-line;
+}
+
+.ctr-consent-box {
+  background: #F7F9FC;
+  border: 1px solid #C8D7E6;
+  border-left: 4px solid var(--ct-navy);
+  border-radius: 6px;
+  padding: 0.95rem 1.15rem;
+  margin: 1.25rem 0;
+}
+
+.ctr-sig-wrap {
+  border: 2px dashed #9FB2C4;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.ctr-sig-canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+  background: #FFFFFF;
+  border: 1px solid #E5E9EE;
+  border-radius: 4px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ctr-toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: var(--ct-navy-dark);
+  color: #FFFFFF;
+  padding: 0.7rem 1.1rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 99;
+}
+
+.ctr-toast.show {
+  opacity: 1;
+}
+
+@media print {
+  body {
+    background: #FFFFFF;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .ctr-sheet {
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    padding: 0.5cm;
+    max-width: 100%;
+  }
+}

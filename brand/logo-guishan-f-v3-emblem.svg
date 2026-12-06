@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="gf-v3-title gf-v3-desc">
+  <title id="gf-v3-title">富元旅遊 Fu Yuan Travel — 龜山島 × F 圓章印記版</title>
+  <desc id="gf-v3-desc">高辨識度「龜山島 + F」圓形徽章，專供 LINE 官方帳號圓形頭像、導遊領隊手舉旗與團體行李吊牌使用。</desc>
+  <defs>
+    <linearGradient id="gfCoralV3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D95532"/>
+      <stop offset="100%" stop-color="#B93D1D"/>
+    </linearGradient>
+    <linearGradient id="gfOceanV3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0B2740"/>
+      <stop offset="100%" stop-color="#14456B"/>
+    </linearGradient>
+    <clipPath id="gfCircleClipV3">
+      <circle cx="240" cy="196" r="128"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Ivory Backing Circle -->
+  <circle cx="240" cy="196" r="164" fill="#FAF7F2" stroke="#DCD3C6" stroke-width="1.8"/>
+
+  <!-- High-Visibility Coral Warmth Ring -->
+  <circle cx="240" cy="196" r="154" fill="url(#gfCoralV3)"/>
+
+  <!-- 4 Cardinal Points -->
+  <circle cx="240" cy="49" r="3.8" fill="#FAF7F2"/>
+  <circle cx="240" cy="343" r="3.8" fill="#FAF7F2"/>
+  <circle cx="93" cy="196" r="3.8" fill="#FAF7F2"/>
+  <circle cx="387" cy="196" r="3.8" fill="#FAF7F2"/>
+
+  <!-- Ivory Inner Ring -->
+  <circle cx="240" cy="196" r="136" fill="#FAF7F2"/>
+
+  <!-- Core Medallion -->
+  <g clip-path="url(#gfCircleClipV3)">
+    <rect x="108" y="64" width="264" height="264" fill="url(#gfOceanV3)"/>
+
+    <!-- Guishan Dawn Sun -->
+    <circle cx="318" cy="144" r="14.5" fill="#ECC078"/>
+
+    <!-- Bold Ivory "F" Spine & Top Breeze Stroke -->
+    <path d="M 162 124
+             C 162 102, 182 90, 214 90
+             C 254 90, 288 104, 328 92
+             C 325 112, 305 122, 274 123
+             C 246 124, 220 117, 198 119
+             L 198 266
+             L 162 266 Z"
+          fill="#FAF7F2"/>
+
+    <!-- Bold Sculptural Guishan Island Crossbar -->
+    <path d="M 134 214
+             C 154 212, 174 207, 192 196
+             C 212 183, 228 154, 253 153
+             C 272 152, 287 170, 301 185
+             C 307 191, 313 191, 320 183
+             L 335 168
+             C 340 164, 346 166, 348 172
+             L 351 190
+             C 352 199, 346 210, 336 214
+             L 142 214 Z"
+          fill="#ECC078"/>
+
+    <!-- Carapace Ridge Detail -->
+    <path d="M 210 195 C 224 177, 238 163, 254 163 C 269 163, 283 176, 296 190"
+          fill="none" stroke="#0F3554" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.55"/>
+
+    <!-- Pacific Ocean Base Band -->
+    <path d="M 108 264 C 154 248, 198 256, 242 266 C 286 276, 328 266, 372 250 L 372 330 L 108 330 Z"
+          fill="#2B7BB9"/>
+    <path d="M 140 278 C 184 266, 222 275, 260 281 C 292 286, 320 279, 344 270"
+          fill="none" stroke="#FAF7F2" stroke-width="4.2" stroke-linecap="round"/>
+
+    <text x="242" y="308"
+          text-anchor="middle"
+          font-family="'Plus Jakarta Sans', 'Noto Sans TC', sans-serif"
+          font-size="13.5"
+          font-weight="800"
+          letter-spacing="4"
+          fill="#FAF7F2">1998</text>
+  </g>
+
+  <circle cx="240" cy="196" r="128" fill="none" stroke="#ECC078" stroke-width="2"/>
+
+  <!-- Clean Bottom Wordmark (No Pill Clutter) -->
+  <text x="244" y="408"
+        text-anchor="middle"
+        font-family="'Noto Serif TC Bold', 'Noto Serif TC', serif"
+        font-size="42"
+        font-weight="700"
+        letter-spacing="8"
+        fill="#0F3554">富元旅遊</text>
+
+  <text x="241" y="438"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="13"
+        font-weight="500"
+        letter-spacing="2.8"
+        fill="#465461">羅東起家 · 蘭陽山海慢旅</text>
+</svg>

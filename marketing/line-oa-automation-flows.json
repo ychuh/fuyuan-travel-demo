@@ -1,0 +1,168 @@
+{
+  "schema_version": "5.0.0",
+  "organization": {
+    "company_name": "富元旅行社有限公司",
+    "english_name": "FUHYUAN TRAVEL SERVICE CO.",
+    "founded_year": 1998,
+    "tax_id": "16409828",
+    "license_category": "甲種旅行業（交觀甲第5968號・註冊編號596800）",
+    "service_motto": "誠信第一・服務第一・品質第一",
+    "storefront_address": "265 宜蘭縣羅東鎮公正路353號1樓（國立羅東高級中學正對面一樓店面）",
+    "storefront_phone": "03-961-6980",
+    "storefront_fax": "03-9610583",
+    "official_website_url": "http://localhost:8899/",
+    "erp_admin_url": "http://localhost:8899/admin",
+    "line_webhook_endpoint": "http://localhost:8899/api/webhook/line",
+    "line_oa_handle": "@rcl4844i",
+    "line_oa_official_url": "https://page.line.me/rcl4844i",
+    "portrait_and_privacy_policy": "未取得客戶於線上電子定型化契約勾選『同意活動風景側拍紀錄使用』前，社群與推播一律僅使用純風景、空景房間與餐食照片；所有對話截圖強制遮蔽姓名頭像與個資",
+    "timezone": "Asia/Taipei"
+  },
+  "kpi_targets": {
+    "financial_goal": "完整扣除資深OP與會計新人兩名外聘員工固定人事（$1,230,000）、哥哥系統維護津貼（$180,000）、爸爸固定薪資 $0、5%績效分紅及一樓店租管銷推廣費後，年度稅前淨利達 NT$ 5,255,472（100%對齊 unit-economics.json V4）",
+    "monthly_meta_and_gbp_budget_twd": 30000,
+    "monthly_referral_and_guild_budget_twd": 15000,
+    "monthly_company_website_erp_line_twd": 5500,
+    "passport_adult_standard_price_twd": 1700,
+    "passport_service_fee_margin_twd": 400,
+    "bundle_passport_discount_twd": 100,
+    "annual_self_operated_groups": 74,
+    "annual_retail_and_coselling_gp_twd": 2097000,
+    "annual_true_gross_profit_twd": 8285760,
+    "annual_total_opex_twd": 3030288,
+    "annual_pre_tax_net_profit_twd": 5255472
+  },
+  "japan_flagship_tours": [
+    {
+      "tour_code": "JP-KMJ-05",
+      "title": "九州熊本阿蘇草千里・由布院別府溫泉慢旅五日",
+      "original_price_twd": 46800,
+      "early_bird_price_twd": 43800
+    },
+    {
+      "tour_code": "JP-NGO-05",
+      "title": "名古屋白川鄉合掌村・飛驒高山奧飛驒秘湯五日",
+      "original_price_twd": 49800,
+      "early_bird_price_twd": 46800
+    },
+    {
+      "tour_code": "JP-TYO-05",
+      "title": "東京富士山河口湖倒影・箱根蘆之湖溫泉慢遊五日",
+      "original_price_twd": 45800,
+      "early_bird_price_twd": 42800
+    },
+    {
+      "tour_code": "JP-CTS-05",
+      "title": "北海道函館百萬夜景・洞爺湖溫泉與小樽運河五日",
+      "original_price_twd": 52800,
+      "early_bird_price_twd": 49800
+    }
+  ],
+  "rich_menu_elder_friendly_spec": {
+    "menu_id": "richmenu-fuyuan-elder-v4",
+    "name": "富元旅遊_長輩友善高對比六宮格選單（V4日本四線與機票證件專業版）",
+    "chat_bar_text": "點此展開【日本四線進度／包團試算／機票證件】選單",
+    "selected": true,
+    "size": { "width": 2500, "height": 1686 },
+    "areas": [
+      {
+        "slot": 1,
+        "position": "top_left",
+        "label": "近期開團進度",
+        "sub_label": "熊本・名古屋・北海道",
+        "bounds": { "x": 0, "y": 0, "width": 833, "height": 843 },
+        "action": { "type": "postback", "data": "action=view_departures", "displayText": "查看近期確定開團進度與早鳥優惠" },
+        "website_sync_path": "http://localhost:8899/#tours"
+      },
+      {
+        "slot": 2,
+        "position": "top_center",
+        "label": "獨立包團試算",
+        "sub_label": "家族孝親・公會考察",
+        "bounds": { "x": 833, "y": 0, "width": 834, "height": 843 },
+        "action": { "type": "postback", "data": "action=custom_group_quote", "displayText": "試算家族 6–12 人或公會獨立包團費用" },
+        "website_sync_path": "http://localhost:8899/#custom-group"
+      },
+      {
+        "slot": 3,
+        "position": "top_right",
+        "label": "語音詢問行程",
+        "sub_label": "講台語國語皆可通",
+        "bounds": { "x": 1667, "y": 0, "width": 833, "height": 843 },
+        "action": { "type": "postback", "data": "action=voice_concierge", "displayText": "我想用講話或打字詢問日本行程" }
+      },
+      {
+        "slot": 4,
+        "position": "bottom_left",
+        "label": "機票與證件服務",
+        "sub_label": "訂機票贈航點乾貨指南",
+        "bounds": { "x": 0, "y": 843, "width": 833, "height": 843 },
+        "action": { "type": "postback", "data": "action=flight_and_passport", "displayText": "洽詢國際機票代訂與護照簽證服務" },
+        "website_sync_path": "http://localhost:8899/#services"
+      },
+      {
+        "slot": 5,
+        "position": "bottom_center",
+        "label": "契約與隨身手冊",
+        "sub_label": "電子簽約・VIP行前指南",
+        "bounds": { "x": 833, "y": 843, "width": 834, "height": 843 },
+        "action": { "type": "postback", "data": "action=contract_and_handbook", "displayText": "開啟線上旅遊契約與 VIP 互動隨身手冊" }
+      },
+      {
+        "slot": 6,
+        "position": "bottom_right",
+        "label": "羅東門市與評價",
+        "sub_label": "公正路353號・Google地圖",
+        "bounds": { "x": 1667, "y": 843, "width": 833, "height": 843 },
+        "action": { "type": "uri", "uri": "tel:039616980", "fallback_postback": "action=store_and_gbp" }
+      }
+    ]
+  },
+  "automation_workflows": [
+    {
+      "workflow_id": "WF-01",
+      "name": "LINE Webhook 雙向綁定客戶卡與官網預約入庫流程",
+      "trigger": "顧客於 LINE 輸入電話號碼綁定，或於 http://localhost:8899/ 送出免預付行程預約／獨立包團詢價單",
+      "steps": [
+        "透過 /api/webhook/line 比對電話號碼自動綁定後台 customers 客戶卡與護照效期紀錄",
+        "新詢問即時寫入後台訊息收件匣，依關注路線（熊本、名古屋、東京河口湖、北海道）回傳原價與早鳥成團優惠價說明"
+      ]
+    },
+    {
+      "workflow_id": "WF-02",
+      "name": "代訂國際機票開票自動發送《航點實用乾貨指南 PDF》與同單辦證折抵通知",
+      "trigger": "後台機票訂單狀態更新為已開票",
+      "steps": [
+        "自動透過 LINE 傳送對應航點（熊本／名古屋／東京／北海道）之 2–3 頁實用乾貨指南 PDF 下載連結",
+        "溫馨提醒檢查同行家人護照效期是否滿 6 個月，並提供同單加辦護照折抵 NT$ 100 老主顧禮遇"
+      ]
+    },
+    {
+      "workflow_id": "WF-03",
+      "name": "成團確認發送『線上電子定型化契約（含肖像授權選填）』與『VIP 多日互動隨身手冊』",
+      "trigger": "後台開團招攬區梯次達標確認成團，OP 點選發送契約通知",
+      "steps": [
+        "推送高熵隨機通行碼契約連結 (/contract/<token>) 至旅客手機，供大字審閱條款、選填活動風景側拍授權意願（預設不勾選）並手寫簽名",
+        "簽署結果自動同步至 tour_passengers 分房名單肖像授權標記；出發前 3 天自動推送《VIP 多日互動隨身手冊》連結"
+      ]
+    },
+    {
+      "workflow_id": "WF-04",
+      "name": "金流防吃毛利分流與尾款提醒流程",
+      "trigger": "後台控團截止日（機位開票／尾款收齊）前 7 天",
+      "steps": [
+        "若為可樂／雄獅／東南同業併團或低毛利機票，引導匯款或走上游大盤代刷卡機制保住完整退佣",
+        "若為富元自組四大日本團或獨立包團，發送藍新／綠界線上刷卡或虛擬帳號連結收款並更新團員繳費明細"
+      ]
+    },
+    {
+      "workflow_id": "WF-05",
+      "name": "領件與完團後 Google 地圖商家真實評價邀請與熟客轉介紹流程",
+      "trigger": "門市領取護照機票完成，或團體返台後第 3 天",
+      "steps": [
+        "發送返台問候與 Google 地圖商家評價短連結，誠懇邀請分享真實服務體驗",
+        "附上個人推薦卡（新客領 $500 折抵券、親友完團老客獲 $1,000 旅遊儲值金）；若發佈團體紀念照，系統強制檢核入鏡者全數已於契約勾選同意"
+      ]
+    }
+  ]
+}

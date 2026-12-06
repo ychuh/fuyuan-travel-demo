@@ -1,0 +1,189 @@
+{
+  "format": {
+    "ig_carousel": [
+      1080,
+      1350
+    ],
+    "ig_story": [
+      1080,
+      1920
+    ],
+    "line": [
+      1080,
+      1080
+    ],
+    "safe_margin_px": 72,
+    "story_safe_top_bottom_px": 250,
+    "ig_pages": 10
+  },
+  "typography": {
+    "headline": "Noto Serif CJK TC / 思源宋體",
+    "body": "Noto Sans CJK TC / 思源黑體",
+    "cover_title_px": "72–116",
+    "body_px": "34–46",
+    "caption_px": "26–34"
+  },
+  "layouts": [
+    {
+      "id": "L01",
+      "name": "滿版直排",
+      "rule": "全幅照片＋置中直排題名，品牌小字；適合有自然留白的壯闊風景"
+    },
+    {
+      "id": "L02",
+      "name": "留白相框",
+      "rule": "米白底、單張照片、下方橫排主標；適合街景、建築、旅宿"
+    },
+    {
+      "id": "L03",
+      "name": "分割書封",
+      "rule": "左側 30% 文字留白＋右側 70% 照片；適合直幅景色"
+    },
+    {
+      "id": "L04",
+      "name": "雜誌刊首",
+      "rule": "上方大標題＋期刊編號＋下方照片；適合城市與主題系列"
+    }
+  ],
+  "filters": [
+    {
+      "id": "F01",
+      "name": "琥珀底片",
+      "english": "Amber Film",
+      "palette": [
+        "#9B502D",
+        "#D6A168",
+        "#F1E0C7"
+      ],
+      "saturation": 0.87,
+      "contrast": 1.04,
+      "rgb_gain": [
+        1.06,
+        1.0,
+        0.9
+      ],
+      "rgb_offset": [
+        0.025,
+        0.008,
+        -0.009
+      ],
+      "black_lift": 0.025,
+      "use": "秋色、夕陽、古街；不套用於不符季節的影像"
+    },
+    {
+      "id": "F02",
+      "name": "暗調奢華",
+      "english": "Dark Luxury",
+      "palette": [
+        "#332F2A",
+        "#81705D",
+        "#D7BB91"
+      ],
+      "saturation": 0.78,
+      "contrast": 1.13,
+      "rgb_gain": [
+        1.04,
+        1.0,
+        0.94
+      ],
+      "rgb_offset": [
+        0.015,
+        0.002,
+        -0.012
+      ],
+      "black_lift": 0.012,
+      "use": "夜景、精品旅宿、城市"
+    },
+    {
+      "id": "F03",
+      "name": "雪國霧藍",
+      "english": "Snow Blue",
+      "palette": [
+        "#405A70",
+        "#B8CAD3",
+        "#F8F7F2"
+      ],
+      "saturation": 0.78,
+      "contrast": 0.92,
+      "rgb_gain": [
+        0.94,
+        1.01,
+        1.07
+      ],
+      "rgb_offset": [
+        -0.005,
+        0.012,
+        0.026
+      ],
+      "black_lift": 0.035,
+      "use": "雪景、北歐、冬季山城"
+    },
+    {
+      "id": "F04",
+      "name": "森系墨綠",
+      "english": "Forest Film",
+      "palette": [
+        "#253B32",
+        "#819077",
+        "#E8E3D5"
+      ],
+      "saturation": 0.73,
+      "contrast": 0.98,
+      "rgb_gain": [
+        0.96,
+        1.04,
+        0.95
+      ],
+      "rgb_offset": [
+        0.002,
+        0.012,
+        -0.009
+      ],
+      "black_lift": 0.025,
+      "use": "森林、湖泊、苔庭、山區"
+    },
+    {
+      "id": "F05",
+      "name": "奶油日光",
+      "english": "Soft Daylight",
+      "palette": [
+        "#A58A88",
+        "#E5CDC0",
+        "#F3E8D9"
+      ],
+      "saturation": 0.72,
+      "contrast": 0.87,
+      "rgb_gain": [
+        1.04,
+        1.01,
+        0.98
+      ],
+      "rgb_offset": [
+        0.024,
+        0.016,
+        0.018
+      ],
+      "black_lift": 0.04,
+      "use": "賞櫻、海島、親子、春日"
+    }
+  ],
+  "rotation": {
+    "avoid_same_cover_consecutively": true,
+    "same_filter_per_carousel": true,
+    "seasonal_match": true,
+    "layouts_mixable": true,
+    "always_use_verified_content": true
+  },
+  "page_roles": [
+    "封面",
+    "行程亮點",
+    "路線／節奏概覽",
+    "DAY 1",
+    "DAY 2",
+    "DAY 3",
+    "DAY 4",
+    "DAY 5 或餐宿特色",
+    "出發／費用資訊",
+    "品牌與洽詢 CTA"
+  ]
+}

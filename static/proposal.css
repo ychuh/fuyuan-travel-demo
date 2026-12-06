@@ -1,0 +1,501 @@
+:root {
+  --pr-navy: #18364A;
+  --pr-navy-dark: #0F2636;
+  --pr-gold: #BC945B;
+  --pr-terra: #9B502D;
+  --pr-cream: #F7F4ED;
+  --pr-paper: #FFFFFF;
+  --pr-ink: #1E2933;
+  --pr-muted: #5A6875;
+  --pr-line: #DCD5C7;
+  --pr-serif: "Noto Serif CJK TC", "Noto Serif TC", "PMingLiU", "Georgia", serif;
+  --pr-sans: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #ECE7DC;
+  color: var(--pr-ink);
+  font-family: var(--pr-sans);
+  line-height: 1.62;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.proposal-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--pr-navy-dark);
+  color: #FFFFFF;
+  border-bottom: 2px solid var(--pr-gold);
+  padding: 0.65rem 1.2rem;
+}
+
+.toolbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.prop-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(188, 148, 91, 0.24);
+  border: 1px solid var(--pr-gold);
+  color: #F7EBD5;
+}
+
+.prop-badge.draft {
+  background: #7C2D12;
+  border-color: #E6B89C;
+  color: #FFF7ED;
+}
+
+.prop-file-hint {
+  font-size: 0.84rem;
+  color: #CBD5E1;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.44rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #FFFFFF;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.pbtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pbtn-primary {
+  background: var(--pr-gold);
+  border-color: var(--pr-gold);
+  color: #16232E;
+}
+
+.pbtn-line {
+  background: #1E6B4B;
+  border-color: #2B8A63;
+}
+
+.proposal-sheet {
+  max-width: 960px;
+  margin: 1.5rem auto 2.5rem;
+  background: var(--pr-paper);
+  border: 1px solid var(--pr-line);
+  box-shadow: 0 12px 34px rgba(24, 54, 74, 0.12);
+  padding: 2.2rem 2.5rem;
+}
+
+.loading-box {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--pr-muted);
+}
+
+/* 第一段：Header & Cover Banner */
+.sec-brand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--pr-navy);
+  flex-wrap: wrap;
+}
+
+.brand-id-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand-id-logo {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+.brand-id-zh {
+  font-family: var(--pr-serif);
+  font-size: 1.42rem;
+  font-weight: 700;
+  color: var(--pr-navy);
+  letter-spacing: 0.04em;
+}
+
+.brand-id-en {
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  color: var(--pr-muted);
+  font-weight: 600;
+}
+
+.brand-id-right {
+  text-align: right;
+  font-size: 0.82rem;
+  color: var(--pr-ink);
+}
+
+.brand-tagline {
+  display: inline-block;
+  color: var(--pr-terra);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.15rem;
+}
+
+.cover-banner-box {
+  margin-top: 1.15rem;
+  background: linear-gradient(135deg, #18364A 0%, #244B66 100%);
+  color: #FFFFFF;
+  border-radius: 5px;
+  padding: 1.45rem 1.65rem;
+  border-left: 6px solid var(--pr-gold);
+}
+
+.cover-eyebrow {
+  font-size: 0.8rem;
+  color: #E8D5B5;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}
+
+.cover-title {
+  font-family: var(--pr-serif);
+  font-size: 1.72rem;
+  font-weight: 700;
+  margin: 0 0 0.85rem;
+  line-height: 1.35;
+}
+
+.cover-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cover-meta-label {
+  font-size: 0.76rem;
+  color: #CBD5E1;
+}
+
+.cover-meta-val {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.cover-meta-val.price {
+  color: #F4D39B;
+  font-size: 1.12rem;
+}
+
+/* 區塊標題 */
+.proposal-sec {
+  margin-top: 1.55rem;
+}
+
+.sec-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--pr-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--pr-navy);
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid var(--pr-line);
+}
+
+.sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--pr-navy);
+  color: #FFFFFF;
+  font-family: var(--pr-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* 第二段：行程三大亮點 */
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.hl-card {
+  background: var(--pr-cream);
+  border: 1px solid var(--pr-line);
+  border-top: 3px solid var(--pr-gold);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+}
+
+.hl-idx {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--pr-terra);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.25rem;
+}
+
+.hl-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pr-ink);
+}
+
+/* 第三段：參考航班表 */
+.flight-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.flight-table th {
+  background: #F2EFE7;
+  color: var(--pr-navy);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.58rem 0.75rem;
+  border: 1px solid var(--pr-line);
+}
+
+.flight-table td {
+  padding: 0.58rem 0.75rem;
+  border: 1px solid var(--pr-line);
+}
+
+/* 第四段：每日詳細行程 */
+.day-block {
+  border: 1px solid var(--pr-line);
+  border-left: 4px solid var(--pr-navy);
+  border-radius: 4px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 0.75rem;
+  background: #FFFFFF;
+}
+
+.day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dashed var(--pr-line);
+}
+
+.day-pill {
+  background: var(--pr-navy);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.14rem 0.55rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.day-title {
+  font-family: var(--pr-serif);
+  font-size: 1.03rem;
+  font-weight: 700;
+  color: var(--pr-navy-dark);
+}
+
+.day-periods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.86rem;
+}
+
+.period-item {
+  background: #FAF8F3;
+  border: 1px solid #EAE4D7;
+  border-radius: 3px;
+  padding: 0.45rem 0.65rem;
+}
+
+.period-lbl {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--pr-terra);
+  display: block;
+  margin-bottom: 0.12rem;
+}
+
+.day-meals-hotel {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #F0ECE2;
+  color: var(--pr-navy);
+  font-weight: 600;
+}
+
+/* 第五段：費用說明與報名須知 */
+.cost-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.8rem;
+}
+
+.cost-box {
+  border: 1px solid var(--pr-line);
+  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  background: #FDFCFA;
+}
+
+.cost-box h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.94rem;
+  color: var(--pr-navy);
+}
+
+.cost-box ul,
+.reminder-box ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.86rem;
+}
+
+.cost-box li,
+.reminder-box li {
+  margin-bottom: 0.28rem;
+}
+
+.reminder-box {
+  background: var(--pr-cream);
+  border: 1px solid var(--pr-line);
+  border-left: 4px solid var(--pr-gold);
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+}
+
+.reminder-box h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.92rem;
+  color: var(--pr-terra);
+}
+
+/* 第六段：固定頁尾聯絡欄 */
+.proposal-footer {
+  margin-top: 1.6rem;
+  padding-top: 0.95rem;
+  border-top: 2px solid var(--pr-navy);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.prop-toast {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  background: var(--pr-navy-dark);
+  color: #FFFFFF;
+  padding: 0.65rem 1rem;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 760px) {
+  .proposal-sheet {
+    padding: 1.2rem;
+    margin: 0;
+  }
+  .cover-meta-grid,
+  .highlights-grid,
+  .day-periods,
+  .cost-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 嚴格防跨頁切斷規範 (fuyuan-itinerary-pdf SKILL.md) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm 12mm;
+  }
+  body {
+    background: #FFFFFF;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .proposal-sheet {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .day-block,
+  .hl-card,
+  .cost-box,
+  .reminder-box,
+  .proposal-footer,
+  table,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .sec-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

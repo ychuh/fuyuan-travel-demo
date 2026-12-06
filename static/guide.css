@@ -1,0 +1,735 @@
+/* ==========================================================================
+   富元旅行社 雙層級旅客行前乾貨與 VIP 互動隨身手冊樣式表 (static/guide.css)
+   致敬溫潤紙感與深海藍主視覺卡片設計 · 純向量線條圖示 · 0 Emoji · 支援乾淨 A4 列印
+   ========================================================================== */
+
+:root {
+  --gd-navy: #16314D;
+  --gd-navy-mid: #234C76;
+  --gd-navy-soft: #2D5E8E;
+  --gd-gold: #B68236;
+  --gd-gold-soft: #EFE5D1;
+  --gd-terra: #B84527;
+  --gd-line-green: #1E6F50;
+
+  --gd-bg: #FAF7F2;
+  --gd-surface: #FFFFFF;
+  --gd-subtle: #F4F0E8;
+  --gd-ink: #1C252C;
+  --gd-muted: #5C6975;
+  --gd-border: #E4DDD0;
+
+  --gd-serif: 'Noto Serif TC', 'PMingLiU', 'Songti TC', Georgia, serif;
+  --gd-sans: 'Microsoft JhengHei UI', 'Noto Sans TC', 'PingFang TC', -apple-system, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--gd-bg);
+  color: var(--gd-ink);
+  font-family: var(--gd-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   VIP 第二層級：頂部導覽列（復刻高質感圓潤膠囊分頁切換與純向量圖示）
+   ========================================================================== */
+.vip-topbar {
+  background: rgba(250, 247, 242, 0.96);
+  border-bottom: 1px solid var(--gd-border);
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  backdrop-filter: blur(8px);
+}
+
+.vip-topbar-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0.72rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.vip-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--gd-navy);
+}
+
+.vip-brand-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  padding: 2px;
+}
+
+.vip-brand-title {
+  font-family: var(--gd-serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--gd-navy);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.since-pill {
+  font-family: var(--gd-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #9A7029;
+  background: #F7EFE0;
+  border: 1px solid #DFC89E;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+}
+
+.vip-brand-sub {
+  font-size: 0.76rem;
+  color: var(--gd-muted);
+}
+
+.vip-nav-track {
+  display: inline-flex;
+  align-items: center;
+  background: var(--gd-subtle);
+  border: 1px solid var(--gd-border);
+  border-radius: 999px;
+  padding: 0.24rem;
+  gap: 0.2rem;
+}
+
+.vip-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  border: none;
+  background: transparent;
+  color: var(--gd-muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.vip-nav-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vip-nav-btn.active {
+  background: var(--gd-navy);
+  color: #FFFFFF;
+}
+
+.vip-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pill-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  color: var(--gd-ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.pill-action:hover {
+  border-color: var(--gd-navy);
+}
+
+.pill-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2C8A62;
+  display: inline-block;
+}
+
+/* 主容器 */
+.vip-container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.35rem 1.4rem 3.5rem;
+}
+
+/* 深海藍主視覺資訊卡 */
+.vip-hero-card {
+  background: linear-gradient(128deg, #0D233A 0%, #1B4268 58%, #2E6494 100%);
+  color: #FFFFFF;
+  border-radius: 18px;
+  padding: 1.85rem 2.1rem;
+  box-shadow: 0 12px 28px rgba(13, 35, 58, 0.16);
+  margin-bottom: 1.25rem;
+}
+
+.hero-badges-row {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.h-badge-gold {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #F6DCAC;
+  background: rgba(198, 149, 75, 0.24);
+  border: 1px solid rgba(223, 180, 110, 0.45);
+  padding: 0.2rem 0.72rem;
+  border-radius: 999px;
+}
+
+.h-badge-code {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #DCE8F4;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 0.2rem 0.72rem;
+  border-radius: 999px;
+}
+
+.vip-hero-title {
+  font-family: var(--gd-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0 0 0.45rem;
+  letter-spacing: 0.03em;
+}
+
+.vip-hero-dates {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #EBF2F8;
+  margin-bottom: 0.2rem;
+}
+
+.vip-hero-tagline {
+  font-size: 0.86rem;
+  color: #BDD0E2;
+  margin-bottom: 1.2rem;
+}
+
+.hero-stats-row {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.stat-glass-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.34rem 0.9rem;
+  font-size: 0.83rem;
+  color: #E2ECF5;
+}
+
+.stat-glass-pill strong {
+  color: #F6CE86;
+  margin-left: 0.28rem;
+}
+
+/* 區域篩選列 ＋ 彈性支線與雨雪備案開關 */
+.region-pills-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.reg-pill {
+  border: 1px solid var(--gd-border);
+  background: #FFFFFF;
+  color: var(--gd-ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reg-pill.active {
+  background: var(--gd-navy);
+  border-color: var(--gd-navy);
+  color: #FFFFFF;
+}
+
+.controls-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.95rem;
+}
+
+.variant-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  border-radius: 999px;
+  padding: 0.22rem 0.45rem 0.22rem 0.8rem;
+  font-size: 0.82rem;
+  color: var(--gd-muted);
+}
+
+.var-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--gd-ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.var-btn.active {
+  background: #FDF8EC;
+  border-color: #D7A650;
+  color: #7D5514;
+}
+
+.weather-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  border-radius: 999px;
+  padding: 0.32rem 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.w-switch {
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: #CBD2D9;
+  position: relative;
+  transition: background 0.15s ease;
+}
+
+.w-knob {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.15s ease;
+}
+
+.weather-toggle-pill.on {
+  border-color: var(--gd-navy);
+  background: #EFF5FB;
+  color: var(--gd-navy);
+}
+
+.weather-toggle-pill.on .w-switch {
+  background: var(--gd-navy);
+}
+
+.weather-toggle-pill.on .w-knob {
+  transform: translateX(15px);
+}
+
+/* 橫向日期選擇列 */
+.days-strip {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding-bottom: 0.55rem;
+  margin-bottom: 1.15rem;
+}
+
+.day-chip {
+  min-width: 82px;
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  border-radius: 12px;
+  padding: 0.6rem 0.65rem;
+  text-align: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.day-chip:hover {
+  border-color: var(--gd-navy);
+}
+
+.day-chip.active {
+  background: var(--gd-navy);
+  border-color: var(--gd-navy);
+  color: #FFFFFF;
+}
+
+.dc-date {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dc-week {
+  font-size: 0.74rem;
+  color: var(--gd-muted);
+  margin: 0.1rem 0;
+}
+
+.day-chip.active .dc-week {
+  color: #C3D4E6;
+}
+
+.dc-city {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* 當日明細主卡片 */
+.day-detail-card {
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  border-radius: 18px;
+  padding: 1.75rem 2rem;
+  box-shadow: 0 4px 16px rgba(15, 53, 84, 0.04);
+}
+
+.dd-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+
+.dd-date-pill {
+  background: #EDF2F7;
+  color: var(--gd-navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+.dd-city-title {
+  font-family: var(--gd-serif);
+  font-size: 1.85rem;
+  color: var(--gd-ink);
+  margin: 0.2rem 0 0.6rem;
+}
+
+.dd-summary {
+  font-size: 1rem;
+  color: #2D3843;
+  margin: 0 0 0.55rem;
+}
+
+.dd-tip-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--gd-muted);
+  margin-bottom: 1.15rem;
+}
+
+.dd-tip-line svg {
+  width: 15px;
+  height: 15px;
+  color: var(--gd-terra);
+  flex-shrink: 0;
+}
+
+.backup-alert-box {
+  background: #F1F6FB;
+  border: 1px solid #BDD3EA;
+  border-left: 4px solid var(--gd-navy);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.9rem;
+  color: var(--gd-navy);
+}
+
+.dd-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 820px) {
+  .dd-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dd-subcard {
+  background: #FCFAF6;
+  border: 1px solid var(--gd-border);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+}
+
+.dd-subhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gd-muted);
+  margin-bottom: 0.45rem;
+}
+
+.dd-est-cost {
+  color: #9A6B21;
+  font-weight: 700;
+}
+
+.dd-hotel-card {
+  background: #F7F9FB;
+  border: 1px solid #DCE5EE;
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.35rem;
+}
+
+.hotel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-map-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #EDF4FC;
+  border: 1px solid #B8D1EC;
+  color: #1A5694;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.44rem 0.88rem;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.btn-upsell-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: var(--gd-line-green);
+  border: 1px solid var(--gd-line-green);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.46rem 0.95rem;
+  border-radius: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-upsell-line svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.btn-upsell-line:hover {
+  background: #16553D;
+}
+
+.spots-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 760px) {
+  .spots-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spot-item {
+  border: 1px solid var(--gd-border);
+  border-radius: 10px;
+  padding: 0.7rem 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: #FFFFFF;
+}
+
+/* ==========================================================================
+   第一層級 (LITE_PDF)：2-3 頁輕量航點乾貨指南 A4 適讀與列印版面
+   ========================================================================== */
+.lite-toolbar {
+  background: var(--gd-navy);
+  color: #FFFFFF;
+  padding: 0.7rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.lite-sheet {
+  max-width: 920px;
+  margin: 1.5rem auto 3rem;
+  background: #FFFFFF;
+  border: 1px solid var(--gd-border);
+  border-radius: 8px;
+  padding: 2.2rem 2.5rem;
+  box-shadow: 0 8px 24px rgba(15, 53, 84, 0.06);
+}
+
+.lite-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 2px solid var(--gd-navy);
+  margin-bottom: 1.3rem;
+}
+
+.lite-sec-title {
+  font-family: var(--gd-serif);
+  font-size: 1.2rem;
+  color: var(--gd-navy);
+  border-left: 4px solid var(--gd-gold);
+  padding-left: 0.65rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.lite-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.lite-table th, .lite-table td {
+  border: 1px solid var(--gd-border);
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.lite-table th {
+  background: #F4F0E8;
+  color: var(--gd-navy);
+  font-weight: 700;
+}
+
+.upsell-footer-card {
+  margin-top: 1.6rem;
+  background: #FAF6EE;
+  border: 1px solid #DEC99F;
+  border-left: 5px solid var(--gd-gold);
+  border-radius: 8px;
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.g-toast {
+  position: fixed;
+  bottom: 1.4rem;
+  right: 1.4rem;
+  background: var(--gd-navy);
+  color: #FFFFFF;
+  padding: 0.6rem 1.05rem;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: none;
+  z-index: 300;
+}
+
+.g-toast.show {
+  display: block;
+}
+
+@media print {
+  body {
+    background: #FFFFFF;
+  }
+  .no-print, .vip-topbar, .lite-toolbar, .region-pills-row, .controls-sub-row, .days-strip {
+    display: none !important;
+  }
+  .lite-sheet, .vip-container {
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+  .print-page-break {
+    page-break-before: always;
+  }
+  .vip-hero-card {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

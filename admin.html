@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>富元旅行社營運與官網上架管理後台｜交觀甲第 5968 號</title>
+  <link rel="stylesheet" href="./static/admin.css" />
+  <script src="./static-demo-api.js"></script>
+</head>
+<body>
+
+<style>
+  #fyStaticDemoBar {
+    background: #092238; color: #FAF7F2; padding: 8px 14px; font-size: 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; border-bottom: 2px solid #C88A36; font-family: "Noto Sans TC", sans-serif;
+  }
+  #fyStaticDemoBar .fy-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #fyStaticDemoBar a { color: #FAF7F2; text-decoration: none; padding: 3px 8px; border: 1px solid rgba(255,255,255,0.24); border-radius: 4px; }
+  #fyStaticDemoBar a:hover { background: #C88A36; color: #092238; border-color: #C88A36; }
+  #fyStaticDemoBar button { background: #B84A27; color: #FFF; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  @media print { #fyStaticDemoBar { display: none !important; } }
+</style>
+<div id="fyStaticDemoBar">
+  <strong>富元靜態測試環境（資料存於本機瀏覽器）</strong>
+  <div class="fy-links">
+    <a href="./index.html">前台官網</a>
+    <a href="./admin.html">後台 ERP</a>
+    <a href="./proposal.html?code=ITN-JP-NGO05">行程建議書 PDF</a>
+    <a href="./guide.html?token=ejrarPV1w5671XiUH5Hhtsgo">隨身手冊</a>
+    <a href="./contract.html?token=55sQ65kSj57V1k8aasYI1Y76">電子契約</a>
+    <a href="./album.html?token=mwaG13EUlbgImd2AY9KtqA-j">完團回憶劇場</a>
+    <a href="./social-hub.html">社群管理總覽</a>
+    <a href="./brand/brand-showcase.html">品牌標誌</a>
+    <button type="button" onclick="window.FuYuanStaticDemo && window.FuYuanStaticDemo.reset()">重置測試資料</button>
+  </div>
+</div>
+
+  <!-- ======================================================================
+       資安第一道防線：後台個人帳號密碼雜湊登入遮罩 (PBKDF2 + HttpOnly Session)
+       ====================================================================== -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-head">
+        <img id="loginBrandLogo" src="./brand/logo-1998-gold-revival.svg" alt="富元旅行社標誌" class="login-logo" />
+        <div>
+          <div style="font-size:1.18rem; font-weight:700; color:var(--ad-navy-dark);">富元旅行社 內部營運管理系統</div>
+          <div style="font-size:0.8rem; color:var(--ad-muted);">交觀甲第 5968 號 · 請輸入個人授權帳號與密碼（連續失敗 5 次自動封鎖 15 分鐘）</div>
+        </div>
+      </div>
+
+      <div id="loginErrorBox" class="login-error"></div>
+
+      <form onsubmit="ADM.submitLogin(event)">
+        <div class="f-field" style="margin-bottom:0.8rem;">
+          <label for="loginUsername">員工帳號 *</label>
+          <input type="text" id="loginUsername" class="ctrl" autocomplete="username" required placeholder="例如：admin 或 op" />
+        </div>
+        <div class="f-field" style="margin-bottom:1rem;">
+          <label for="loginPassword">登入密碼 *</label>
+          <input type="password" id="loginPassword" class="ctrl" autocomplete="current-password" required placeholder="請輸入個人密碼" />
+        </div>
+        <button type="submit" class="btn btn-navy" style="width:100%; padding:0.65rem;">驗證身分並登入系統</button>
+      </form>
+
+      <!-- 僅於本機 127.0.0.1 且未啟用 FUYUAN_PRODUCTION=1 時顯示測試帳號一鍵帶入提示 -->
+      <div id="devLocalHintBox" class="dev-hint-box" style="display:none;">
+        <div><strong>本機驗收測試帳號提示</strong>（正式環境設 <code>FUYUAN_PRODUCTION=1</code> 即自動隱藏）：點擊下方角色可一鍵帶入測試帳密實測權限隔離：</div>
+        <div id="devRoleButtons" class="dev-role-btns"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 頂部管理列 -->
+  <header class="admin-topbar">
+    <div class="topbar-brand">
+      <img id="admTopLogo" src="./brand/logo-1998-gold-revival.svg" alt="富元旅行社標誌" class="topbar-logo" />
+      <div>
+        <div class="topbar-title">富元旅行社 營運與官網上架管理系統</div>
+        <div class="topbar-sub">宜蘭縣羅東鎮公正路 353 號 1 樓（羅東高中正對面）｜交觀甲第 5968 號｜加密資料庫連線中</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="role-box">
+        <span id="topUserBadge" style="font-weight:700; color:#FFF;">尚未登入</span>
+      </div>
+      <div class="role-box" id="devQuickSwitchWrap" style="display:none;">
+        <label for="devRoleQuickSelect">本機切換角色實測：</label>
+        <select id="devRoleQuickSelect" class="role-select" onchange="ADM.quickSwitchDevRole(this.value)"></select>
+      </div>
+      <button type="button" id="btnAdminLarge" class="top-btn" onclick="ADM.toggleLargeMode()">大字顯示模式</button>
+      <a href="./index.html" target="_blank" class="top-btn">開啟前台官網 (/)</a>
+      <button type="button" class="top-btn" onclick="ADM.logout()">安全登出</button>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <!-- 左側簡潔選單（零 Emoji） -->
+    <aside class="admin-sidebar" aria-label="後台功能選單">
+      <button type="button" class="nav-item active" data-sec="overview" onclick="ADM.switchSec('overview')">
+        <span>營運總覽</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="itineraries" onclick="ADM.switchSec('itineraries')">
+        <span>行程與開團四階段</span>
+        <span class="nav-count" id="navCntItn">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="inbox" onclick="ADM.switchSec('inbox')">
+        <span>代辦預約與社群訂單</span>
+        <span class="nav-count" id="navCntInbox">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="guides" onclick="ADM.switchSec('guides')">
+        <span>行前乾貨與隨身手冊</span>
+        <span class="nav-count" id="navCntGuides">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="albums" onclick="ADM.switchSec('albums')">
+        <span>完團相簿與回憶短片</span>
+        <span class="nav-count" id="navCntAlbums">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="line-poc" onclick="ADM.switchSec('line-poc')">
+        <span>LINE 雙向連動實測台</span>
+        <span class="nav-count" id="navCntLinePoc">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="schedule" onclick="ADM.switchSec('schedule')">
+        <span>社群議題與成效看板</span>
+        <span class="nav-count" id="navCntPosts">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="customers" onclick="ADM.switchSec('customers')">
+        <span>客戶資料（個資加密）</span>
+        <span class="nav-count" id="navCntCust">0</span>
+      </button>
+      <button type="button" class="nav-item" data-sec="outreach" onclick="ADM.switchSec('outreach')">
+        <span>熟客到期與舊客喚醒</span>
+        <span class="nav-count" id="navCntOutreach">0</span>
+      </button>
+      <button type="button" class="nav-item" id="navBtnAccounting" data-sec="accounting" onclick="ADM.switchSec('accounting')">
+        <span>日常收支與薪資損益</span>
+      </button>
+      <button type="button" class="nav-item" id="navBtnSiteSettings" data-sec="site-settings" onclick="ADM.switchSec('site-settings')">
+        <span>前台收費與標誌設定</span>
+      </button>
+      <button type="button" class="nav-item" id="navBtnPermissions" data-sec="permissions" onclick="ADM.switchSec('permissions')">
+        <span>五角色權限與資安稽核</span>
+        <span class="nav-count" id="navCntAppr">0</span>
+      </button>
+    </aside>
+
+    <!-- 右側主工作區 -->
+    <main class="admin-main">
+      <!-- 身分權限範圍即時提示列 -->
+      <div id="rbacStatusBanner" style="background:#FFFDF9; border:1px solid var(--ad-line); border-left:4px solid var(--ad-navy); padding:0.65rem 1rem; border-radius:4px; margin-bottom:1.1rem; display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; font-size:0.86rem;"></div>
+
+      <!-- ==================================================================
+           1. 營運總覽 (Overview)
+           ================================================================== -->
+      <section id="sec-overview" class="admin-section active">
+        <div class="page-head">
+          <div>
+            <h1 id="overviewHeading">公司營運總覽</h1>
+            <p id="overviewSubtext">即時彙整四階段行程開團進度、官網免預付預約待辦、護照到期提醒與財務概況。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-terra" onclick="ADM.openTopBrochure()">開啟公會 A/B 雙方案推銷說明書</button>
+            <button type="button" class="btn btn-navy" onclick="ADM.goStage('recruiting')">檢視 3. 開團招攬區</button>
+          </div>
+        </div>
+
+        <div id="ovDeadlineAlertsBox" class="deadline-alert-banner" style="display:none;"></div>
+
+        <div class="metrics-grid">
+          <div class="metric-box profit-focus" onclick="ADM.switchSec('accounting')" style="cursor:pointer;">
+            <div class="metric-label">年度累計稅前淨利潤（僅管理員可見）</div>
+            <div class="metric-val" id="ovAnnualNet">NT$ --</div>
+            <div class="metric-note" id="ovAnnualPct">已扣除聘僱員工薪資勞健保與管銷</div>
+            <div class="bar-track"><div class="bar-fill" id="ovAnnualBar" style="width:0%"></div></div>
+          </div>
+
+          <div class="metric-box primary-focus" onclick="ADM.switchSec('accounting')" style="cursor:pointer;">
+            <div class="metric-label">本月實質稅前淨利潤（僅管理員可見）</div>
+            <div class="metric-val" id="ovMonthNet">NT$ --</div>
+            <div class="metric-note" id="ovMonthSub">含本月退佣與證件代辦收入</div>
+          </div>
+
+          <div class="metric-box" onclick="ADM.switchSec('inbox')" style="cursor:pointer;">
+            <div class="metric-label">待處理官網免預付預約與私訊</div>
+            <div class="metric-val" id="ovPendingCount">-- 件</div>
+            <div class="metric-note" id="ovPendingSub">確認機位或收件時間後對接官方 LINE</div>
+          </div>
+
+          <div class="metric-box" onclick="ADM.switchSec('itineraries')" style="cursor:pointer;">
+            <div class="metric-label">四階段行程與開團狀態</div>
+            <div class="metric-val" id="ovPubStatus">-- 檔上架</div>
+            <div class="metric-note" id="ovPassportAlertSub">護照半年內到期或待補：-- 位</div>
+          </div>
+        </div>
+
+        <div class="f-grid">
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <strong style="color:var(--ad-navy-dark);">近期確定開團梯次與招募進度</strong>
+              <button type="button" class="btn btn-sm" onclick="ADM.goStage('recruiting')">進入開團招攬與繳費表</button>
+            </div>
+            <div id="ovToursList"></div>
+          </div>
+
+          <div class="card-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <strong style="color:var(--ad-navy-dark);">最新官網免預付預約單與門市代辦</strong>
+              <button type="button" class="btn btn-sm" onclick="ADM.switchSec('inbox')">處理全部預約</button>
+            </div>
+            <div id="ovOrdersList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           2. 行程與開團「四階段單線推進」整合中心（連動前台兩大專區）
+           ================================================================== -->
+      <section id="sec-itineraries" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>行程與開團四階段單線推進中心</h2>
+            <p>從「1. 草稿備料」→「2. 精選行程庫」→「3. 開團招攬區」→「4. 完團歷史庫＆營運分析」，動線清晰不混淆。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-terra" onclick="ADM.openWholesalerPasteModal()">貼上大盤／地接文字自動拆解建檔</button>
+            <button type="button" class="btn btn-navy" onclick="ADM.openItineraryModal(null, 'draft')">新增草稿行程</button>
+          </div>
+        </div>
+
+        <!-- 四階段明確分頁切換列 -->
+        <div class="stage-tabs" role="tablist">
+          <button type="button" class="stage-tab-btn active" id="stBtn-draft" onclick="ADM.setStageTab('draft')">
+            <div class="stage-tab-title"><span>1. 草稿區</span><span id="stCntDraft">0</span></div>
+            <div class="stage-tab-sub">內部備料算價・絕不對外公開</div>
+          </button>
+          <button type="button" class="stage-tab-btn" id="stBtn-featured" onclick="ADM.setStageTab('featured')">
+            <div class="stage-tab-title"><span>2. 精選行程庫</span><span id="stCntFeatured">0</span></div>
+            <div class="stage-tab-sub">對應官網：精選建議與包團參考</div>
+          </button>
+          <button type="button" class="stage-tab-btn" id="stBtn-recruiting" onclick="ADM.setStageTab('recruiting')">
+            <div class="stage-tab-title"><span>3. 開團招攬區</span><span id="stCntRecruiting">0</span></div>
+            <div class="stage-tab-sub">對應官網：近期確定開團找人中</div>
+          </button>
+          <button type="button" class="stage-tab-btn" id="stBtn-history" onclick="ADM.setStageTab('history')">
+            <div class="stage-tab-title"><span>4. 完團歷史庫＆營運分析</span><span id="stCntHistory">0</span></div>
+            <div class="stage-tab-sub">2019 實帳秒搜・管理員損益分析</div>
+          </button>
+        </div>
+
+        <!-- 階段一：1. 草稿區 -->
+        <div id="pane-stage-draft" class="stage-pane active">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【1. 草稿區】本區用途：</strong>
+              <span>所有後台人員（管理員、團務 OP、領隊導遊、會計、社群）皆可隨手建立草稿，手填總費用概算或展開每日明細比價，本區資料絕不對外公開。</span>
+              <div style="font-size:0.82rem; color:var(--ad-muted); margin-top:0.2rem;">下一步操作：確認內容且預估毛利率達安全線（≥12%）後，點擊該列「移入 2. 精選行程庫」；若毛利低於 12% 則須先送管理員簽核放行。</div>
+            </div>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="ADM.toggleB2bFormDrawer()">＋ 登錄同業比價方案 (A/B/C)</button>
+              <button type="button" class="btn btn-navy btn-sm" onclick="ADM.openItineraryModal(null, 'draft')">＋ 新增空白草稿</button>
+            </div>
+          </div>
+
+          <!-- V5 b2b-tour-finder：可樂／雄獅／東南／易遊網 同業推薦行程對比表 ＆ 確認決策閘門 -->
+          <div class="card-box" style="border-top:3px solid var(--ad-navy);">
+            <div class="filter-bar">
+              <div>
+                <strong style="color:var(--ad-navy-dark);">同業推薦行程對比表（可樂／雄獅／東南／易遊網 A/B/C 方案比價與確認決策閘門）</strong>
+                <div style="font-size:0.82rem; color:var(--ad-muted);">嚴守真實性規範：未登入同業網查驗之同業淨價一律標示「待登入同業網確認」，絕不捏造團號或航班號碼；確認選定方案後可一鍵轉入草稿並銜接產出六段式行程表 PDF 或十頁圖卡。</div>
+              </div>
+              <div class="filter-inputs">
+                <input type="search" id="b2bDestFilter" class="ctrl" placeholder="篩選目的地（如：名古屋、北海道）..." oninput="ADM.loadB2bComparisons()" />
+              </div>
+            </div>
+
+            <form id="b2bAddFormDrawer" onsubmit="ADM.saveB2bComparison(event)" style="display:none; background:#FAF8F4; border:1px solid var(--ad-line); border-radius:4px; padding:0.85rem; margin-bottom:0.85rem;">
+              <div class="f-grid three">
+                <div class="f-field"><label>目的地 *</label><input type="text" id="b2bDest" class="ctrl" required placeholder="如：名古屋（中部北陸）" /></div>
+                <div class="f-field">
+                  <label>方案代號 ＆ 來源同業</label>
+                  <div style="display:flex; gap:0.4rem;">
+                    <select id="b2bOpt" class="ctrl" style="width:34%;">
+                      <option value="A">方案 A</option>
+                      <option value="B">方案 B</option>
+                      <option value="C">方案 C</option>
+                    </select>
+                    <select id="b2bWs" class="ctrl" style="width:66%;">
+                      <option value="可樂同業">可樂同業</option>
+                      <option value="雄獅同業">雄獅同業</option>
+                      <option value="東南同業">東南同業</option>
+                      <option value="易遊網同業">易遊網同業</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="f-field"><label>天數與航班摘要</label><input type="text" id="b2bFlight" class="ctrl" value="5 日／傳統航空 [班號待確認]" /></div>
+                <div class="f-field"><label>同業行程名稱 *</label><input type="text" id="b2bTitle" class="ctrl" required placeholder="如：名古屋合掌村飛驒高山溫泉 5 日" /></div>
+                <div class="f-field"><label>同業淨價狀態（未登入維持預設）</label><input type="text" id="b2bNetStatus" class="ctrl" value="待登入同業網確認" /></div>
+                <div class="f-field"><label>公開參考售價 (TWD)</label><input type="number" id="b2bRetailVal" class="ctrl" value="39800" /></div>
+                <div class="f-field" style="grid-column:span 2;"><label>核心亮點與餐宿摘要</label><input type="text" id="b2bHighlights" class="ctrl" placeholder="如：白川鄉合掌村、高山古街、1晚溫泉飯店" /></div>
+                <div class="f-field"><label>機位／成團狀態</label><input type="text" id="b2bSeat" class="ctrl" value="可售／待確認機位" /></div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:0.45rem; margin-top:0.65rem;">
+                <button type="button" class="btn btn-sm" onclick="ADM.toggleB2bFormDrawer()">收合</button>
+                <button type="submit" class="btn btn-sm btn-navy">新增至同業對比表</button>
+              </div>
+            </form>
+
+            <div id="b2bDecisionGateBanner" style="display:none; background:#EDF6F3; border:1px solid #A7D7C9; border-radius:4px; padding:0.7rem 0.95rem; margin-bottom:0.75rem; font-size:0.86rem;"></div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>方案／目的地</th>
+                    <th>來源同業</th>
+                    <th>行程名稱／團號核對說明</th>
+                    <th>天數與航班</th>
+                    <th class="num">同業價／建議售價</th>
+                    <th>核心亮點與餐宿</th>
+                    <th>機位／成團狀態</th>
+                    <th>確認與決策閘門</th>
+                  </tr>
+                </thead>
+                <tbody id="admB2bBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>草稿代碼與名稱</th>
+                    <th>作業模式／來源</th>
+                    <th>天數與預估人數</th>
+                    <th class="num">總成本概算 / 售價 A案</th>
+                    <th class="num">預估綜合毛利率</th>
+                    <th>編輯與列印提案單</th>
+                    <th>下一步推進操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admDraftItnBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 階段二：2. 精選行程庫（歷史好評與包團建議） -->
+        <div id="pane-stage-featured" class="stage-pane">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【2. 精選行程庫（歷史好評與包團建議）】本區用途：</strong>
+              <span>存放確認定案之經典路線範本；毛利率 ≥12% 可直接切換公開至前台官網「專區二：精選團體與歷年路線參考（可代訂同業團或滿額獨立包團）」。</span>
+              <div style="font-size:0.82rem; color:var(--ad-muted); margin-top:0.2rem;">下一步操作：當敲定確切出發日期準備揪團時，點擊該列右側「一鍵建立出發梯次 → 推進至 3. 開團招攬區」。</div>
+            </div>
+            <a href="/#itineraries" target="_blank" class="btn btn-sm">預覽官網精選建議專區</a>
+          </div>
+
+          <div class="card-box">
+            <div class="filter-bar">
+              <div class="filter-inputs">
+                <select id="admItnPubFilter" class="ctrl" onchange="ADM.renderStageTables()">
+                  <option value="ALL">全部公開狀態</option>
+                  <option value="1">已公開於官網精選建議區</option>
+                  <option value="0">僅內部保存（未公開）</option>
+                </select>
+                <input type="search" id="admItnQ" class="ctrl" placeholder="搜尋精選行程名稱或代碼..." oninput="ADM.renderStageTables()" />
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>官網精選建議區公開開關</th>
+                    <th>代碼與行程名稱</th>
+                    <th>作業模式</th>
+                    <th class="num">售價 (A案 / B案)</th>
+                    <th class="num">預估單人實賺與毛利率</th>
+                    <th>編輯／說明書</th>
+                    <th>下一步推進操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admFeaturedItnBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 階段三：3. 開團招攬區（確定開團找人中）＋ 團員繳費名單 -->
+        <div id="pane-stage-recruiting" class="stage-pane">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【3. 開團招攬區（確定開團找人中）】本區用途：</strong>
+              <span>管理綁定確切出發日期、成團門檻與隨團領隊之出團梯次；開啟公開即同步顯示於官網首區「專區一：近期確定開團（招募團員中）」。</span>
+              <div style="font-size:0.82rem; color:var(--ad-muted); margin-top:0.2rem;">下一步操作：點選任一梯次可於下方登記團員訂金尾款與收據；出團回國結算完畢後，點擊「完團歸檔 → 移入 4. 完團歷史庫」。</div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn btn-navy btn-sm" onclick="ADM.openGroupTourModal(null)">＋ 手動新增出發梯次</button>
+              <a href="/#departures" target="_blank" class="btn btn-sm">預覽官網近期開團專區</a>
+            </div>
+          </div>
+
+          <div id="recDeadlineAlertsBox" class="deadline-alert-banner" style="display:none;"></div>
+
+          <div class="card-box">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>官網近期開團公開</th>
+                    <th>團號與團體名稱</th>
+                    <th>出發與回程日</th>
+                    <th>隨團領隊</th>
+                    <th>招募進度（已收／門檻）</th>
+                    <th class="num">每人售價 / 毛利率</th>
+                    <th>控團與下一步歸檔</th>
+                  </tr>
+                </thead>
+                <tbody id="admToursBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 單團報名與團員繳費收據明細表 -->
+          <div class="card-box" id="admRosterCard">
+            <div class="filter-bar">
+              <div>
+                <strong style="font-size:1.05rem; color:var(--ad-navy-dark);" id="admSelectedTourHeading">請選擇上方出團梯次檢視名單</strong>
+                <div style="font-size:0.84rem; color:var(--ad-muted);" id="admSelectedTourSub"></div>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-sm btn-terra" onclick="ADM.openRoomingModal()">分房與護照檢核表 (Rooming List)</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.exportAirlineCsv()">匯出航空開票英文名單 CSV</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.exportRoomingCsv()">匯出飯店入住分房表 CSV</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.openSelectedTourSettlement()">單團預決算結團損益單</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.exportTourCsv()">匯出保險與接駁名冊 CSV</button>
+                <button type="button" class="btn btn-sm btn-navy" onclick="ADM.openGroupOrderModal(null)">新增報名與繳費紀錄</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>訂單編號</th>
+                    <th>聯絡人與電話</th>
+                    <th>人數與團員姓名</th>
+                    <th>飲食禁忌與房型需求</th>
+                    <th class="num">應繳總額 / 已收</th>
+                    <th>訂金／尾款狀態</th>
+                    <th>收款方式與代收轉付收據</th>
+                    <th>電子契約、收款連結與進度</th>
+                  </tr>
+                </thead>
+                <tbody id="admGroupOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 階段四：4. 完團歷史庫 ＆ 營運分析 -->
+        <div id="pane-stage-history" class="stage-pane">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【4. 完團歷史庫 ＆ 營運分析】本區用途：</strong>
+              <span>全後台角色皆可快速搜尋歷年完團紀錄（含匯入 2019 真實分類帳代表團次）查閱過往飯店、合作地接與單人成本明細作為估價參考；下方「即時營運損益分析」嚴格鎖定僅管理員 (admin) 可見。</span>
+            </div>
+          </div>
+
+          <!-- 4A. 歷史快速查詢（全後台角色可用） -->
+          <div class="card-box">
+            <div class="filter-bar">
+              <div>
+                <strong style="color:var(--ad-navy-dark);">歷年完團架構與每日成本快速查詢（含 2019 實帳代表團次）</strong>
+              </div>
+              <div class="filter-inputs">
+                <select id="admHistYear" class="ctrl" onchange="ADM.loadHistoricalTours()">
+                  <option value="ALL">全部年份</option>
+                  <option value="2026">2026 年</option>
+                  <option value="2025">2025 年</option>
+                  <option value="2019">2019 年（疫情前實帳）</option>
+                </select>
+                <select id="admHistRegion" class="ctrl" onchange="ADM.loadHistoricalTours()">
+                  <option value="ALL">全部地區</option>
+                  <option value="日本九州">日本九州</option>
+                  <option value="日本東北">日本東北</option>
+                  <option value="日本關東">日本關東</option>
+                  <option value="東南亞精選">東南亞精選</option>
+                  <option value="大陸港澳">大陸港澳</option>
+                  <option value="台灣國旅">台灣國旅</option>
+                  <option value="歐美長程線">歐美長程線</option>
+                </select>
+                <input type="search" id="admHistQ" class="ctrl" placeholder="秒搜團號、飯店名稱、地接大盤或峴港／廈門..." oninput="ADM.loadHistoricalTours()" />
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>年份與出發日</th>
+                    <th>團號與歷史團名</th>
+                    <th>配合大盤／地接與使用飯店</th>
+                    <th class="num">人數 / 當年售價</th>
+                    <th class="num">過往單人總成本與細項拆解</th>
+                    <th class="num">全團實得淨毛利（限管理員）</th>
+                    <th>單團預決算單</th>
+                  </tr>
+                </thead>
+                <tbody id="admHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4B. 即時營運損益分析（嚴格鎖定僅 admin 可見，非 admin 自動隱藏且 API 403 攔截） -->
+          <div class="card-box" id="adminAnalyticsPanel" style="display:none;">
+            <div style="margin-bottom:0.85rem;">
+              <strong style="font-size:1.05rem; color:var(--ad-navy-dark);">管理員專屬：即時營運損益分析與各路線獲利排行（僅 admin 可見）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">自動統計成團率、官網與社群預約轉換率、每月 218,000 元損益兩平進度與各航線實質毛利表現。</div>
+            </div>
+
+            <div class="metrics-grid" style="margin-bottom:1rem;">
+              <div class="metric-box">
+                <div class="metric-label">當期開團梯次成團率</div>
+                <div class="metric-val" id="anaFormationRate">--%</div>
+                <div class="metric-note" id="anaFormationSub">已達門檻 -- / 總梯次 --</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">官網與社群預約轉換率</div>
+                <div class="metric-val" id="anaConversionRate">--%</div>
+                <div class="metric-note" id="anaConversionSub">已收件轉單 -- / 總詢問 --</div>
+              </div>
+              <div class="metric-box primary-focus">
+                <div class="metric-label">每月損益兩平達成進度（門檻 21.8 萬）</div>
+                <div class="metric-val" id="anaBreakevenPct">--%</div>
+                <div class="metric-note" id="anaBreakevenSub">本月實質總毛利：NT$ --</div>
+              </div>
+              <div class="metric-box profit-focus">
+                <div class="metric-label">本月扣除固定管銷後稅前淨利</div>
+                <div class="metric-val" id="anaMonthNet">NT$ --</div>
+                <div class="metric-note">已扣除兩名外聘員工薪資與店租行銷</div>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>航線區域排行</th>
+                    <th class="num">累計統計團數</th>
+                    <th class="num">累計服務人次</th>
+                    <th class="num">累計團費營收規模</th>
+                    <th class="num">實質貢獻總毛利</th>
+                    <th class="num">平均實質毛利率</th>
+                  </tr>
+                </thead>
+                <tbody id="admRouteRankBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. 代辦預約與社群訂單 (整合官網免預付預約單 ＋ IG/FB/LINE 收件匣轉單)
+           ================================================================== -->
+      <section id="sec-inbox" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>官網免預付預約單、門市證件票務與社群詢價處理</h2>
+            <p>集中處理旅客從富元官網送出的免預付卡位單、護照簽證預約、機票詢價，以及 IG、FB、LINE 私訊回覆轉單。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-navy" onclick="ADM.openRetailModal()">新增門市臨櫃代辦／機票單</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="filter-bar">
+            <strong style="color:var(--ad-navy-dark);">官網免預付預約與門市散客代辦訂單列表</strong>
+            <div class="filter-inputs">
+              <select id="admRtlSourceFilter" class="ctrl" onchange="ADM.loadRetailOrders()">
+                <option value="ALL">全部來源通路</option>
+                <option value="WEB">只看富元官網線上預約</option>
+              </select>
+              <select id="admRtlTypeFilter" class="ctrl" onchange="ADM.loadRetailOrders()">
+                <option value="ALL">全部訂單類別</option>
+                <option value="護照簽證代辦">護照簽證代辦</option>
+                <option value="機票與自由行代訂">機票與自由行代訂</option>
+                <option value="官網行程報名詢價">官網行程報名詢價</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>單號與日期</th>
+                  <th>來源</th>
+                  <th>類別</th>
+                  <th>客戶姓名與電話</th>
+                  <th>預約或代辦內容明細</th>
+                  <th class="num">應收總額</th>
+                  <th class="num">規費/同業成本</th>
+                  <th class="num">實賺服務毛利</th>
+                  <th>處理進度與行前乾貨</th>
+                </tr>
+              </thead>
+              <tbody id="admRetailBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="margin-bottom:0.75rem;">
+            <strong style="color:var(--ad-navy-dark);">IG / FB / LINE 社群訊息回覆與一鍵轉建訂單</strong>
+          </div>
+          <div class="msg-grid">
+            <div class="msg-pane">
+              <div class="msg-pane-head">
+                <span>平台訊息列表</span>
+                <select id="admMsgPlatFilter" class="ctrl" style="padding:0.2rem 0.45rem; font-size:0.8rem;" onchange="ADM.loadMessages()">
+                  <option value="ALL">全部</option>
+                  <option value="LINE">LINE</option>
+                  <option value="IG">IG</option>
+                  <option value="FB">FB</option>
+                </select>
+              </div>
+              <div id="admMsgList" style="overflow-y:auto; max-height:375px;"></div>
+            </div>
+
+            <div class="msg-pane">
+              <div class="msg-pane-head" id="admChatHead">請選擇左側對話</div>
+              <div class="msg-history" id="admChatHistory"></div>
+              <div style="padding:0.5rem 0.75rem; background:#F6F4EF; border-top:1px solid var(--ad-line); display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" onclick="ADM.fillQuickReply('passport')">套用：護照代辦說明</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.fillQuickReply('family')">套用：6人小包團說明</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.fillQuickReply('ticket')">套用：同業優惠機票</button>
+              </div>
+              <form style="padding:0.65rem 0.75rem; border-top:1px solid var(--ad-line); display:flex; gap:0.5rem;" onsubmit="ADM.sendReply(event)">
+                <input type="text" id="admReplyInput" class="ctrl" style="flex:1;" placeholder="輸入回覆內容存入紀錄..." required />
+                <button type="submit" class="btn btn-navy">發送回覆</button>
+              </form>
+            </div>
+
+            <div class="msg-pane">
+              <div class="msg-pane-head">對話直接轉建訂單</div>
+              <form style="padding:0.85rem; display:flex; flex-direction:column; gap:0.65rem;" onsubmit="ADM.submitConvertOrder(event)">
+                <div class="f-field">
+                  <label>轉單類型</label>
+                  <select id="admConvType" class="ctrl" onchange="ADM.renderConvFields()">
+                    <option value="passport">護照／台胞證代辦單（成人護照 1,700 元，含服務費 400 元）</option>
+                    <option value="ticket_fit">自由行機票／包車同業退佣單</option>
+                    <option value="group_tour">報名現有團體旅遊梯次</option>
+                  </select>
+                </div>
+                <div class="f-field"><label>客戶姓名</label><input type="text" id="admConvName" class="ctrl" required /></div>
+                <div class="f-field"><label>聯絡電話</label><input type="text" id="admConvPhone" class="ctrl" required /></div>
+                <div id="admConvExtra"></div>
+                <button type="submit" class="btn btn-terra" style="margin-top:0.2rem;">建立訂單並同步帳務</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="filter-bar">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">官網「公會／企業／家族獨立包團」線上詢價專匣 (custom_group_inquiries)</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">旅客於前台填寫團體類型、預計人數、希望月份與長輩飲食行動需求後即時寫入此專匣，方便業務快速產出 A/B 提案單對接。</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>詢價單號與時間</th>
+                  <th>團體屬性與聯絡窗口</th>
+                  <th>預計人數／希望目的地與月份</th>
+                  <th>每人預算區間</th>
+                  <th>長輩行動與飲食照護需求</th>
+                  <th>處理進度切換</th>
+                </tr>
+              </thead>
+              <tbody id="admCustomInqBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. 社群議題與成效管理看板 (social_posts — 雙軸選題、家人把關、品牌圖卡 PNG、轉換歸因)
+           ================================================================== -->
+      <section id="sec-schedule" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>社群議題與成效管理看板（雙軸選題・家人把關・品牌圖卡匯出）</h2>
+            <p>維持 50% 宜蘭出國實用剛需與 50% 日本秘境微包團內容配比；全體同仁皆可提案與回填 7 日數據，核准放行發佈由家人（管理員老闆爸爸或導遊哥哥）把關。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn" onclick="ADM.toggleTopicSuggestDrawer()">雙軸選題推薦庫</button>
+            <button type="button" class="btn" onclick="ADM.toggleSocialApiDrawer()">漸進發佈與預留 API 設定匣</button>
+            <button type="button" class="btn btn-navy" onclick="ADM.openSocialTopicModal(null)">新增社群議題／草稿</button>
+          </div>
+        </div>
+
+        <!-- 頂部成效與把關快速篩選指標列 -->
+        <div class="metrics-grid">
+          <div class="metric-box primary-focus" onclick="ADM.quickFilterSocial('ALL')" style="cursor:pointer;">
+            <div class="metric-label">雙軸議題總數與內容配比</div>
+            <div class="metric-val" id="spKpiTotal">-- 篇</div>
+            <div class="metric-note" id="spKpiAxisSub">宜蘭剛需 -- 篇 ｜ 日本微包團 -- 篇</div>
+          </div>
+          <div class="metric-box" onclick="ADM.quickFilterSocial('PENDING_FAMILY')" style="cursor:pointer;">
+            <div class="metric-label">待家人審核把關（老闆／哥哥）</div>
+            <div class="metric-val" id="spKpiPending">-- 篇</div>
+            <div class="metric-note" id="spKpiReadySub">家人已核准待發：-- 篇</div>
+          </div>
+          <div class="metric-box profit-focus" onclick="ADM.quickFilterSocial('NEEDS_7DAY')" style="cursor:pointer;">
+            <div class="metric-label">發佈滿 7 天待回填成效提醒</div>
+            <div class="metric-val" id="spKpiNeed7d" style="color:var(--ad-terra);">-- 篇待回填</div>
+            <div class="metric-note">點此篩出待補 IG 收藏／FB 觸及／LINE 點擊貼文</div>
+          </div>
+          <div class="metric-box" onclick="ADM.quickFilterSocial('BOOST_WINNER')" style="cursor:pointer;">
+            <div class="metric-label">專屬連結官網轉換與助推贏家</div>
+            <div class="metric-val" id="spKpiConv">-- 單轉換</div>
+            <div class="metric-note" id="spKpiBoostSub">宜蘭 30–65 歲小額助推贏家：-- 篇</div>
+          </div>
+        </div>
+
+        <!-- 摺疊匣一：雙軸選題推薦庫 (POST /api/social-posts/suggest-topics) -->
+        <div class="card-box" id="spSuggestDrawer" style="display:none;">
+          <div class="filter-bar" style="margin-bottom:0.4rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">雙軸選題建議庫（50% 宜蘭人出國實用剛需 ＋ 50% 日本二三線秘境與微包團）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">點選任一推薦題目即可自動帶入 5 頁知識圖卡文字與平實三平台草稿，直接加入議題看板協作。</div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn btn-sm btn-navy" onclick="ADM.loadSuggestedTopics('ALL')">全部雙軸推薦</button>
+              <button type="button" class="btn btn-sm" onclick="ADM.loadSuggestedTopics('宜蘭出國實用剛需')">只看：宜蘭出國實用剛需</button>
+              <button type="button" class="btn btn-sm" onclick="ADM.loadSuggestedTopics('日本秘境與微包團招牌')">只看：日本秘境與微包團</button>
+              <button type="button" class="btn btn-sm" onclick="ADM.toggleTopicSuggestDrawer()">收合面板</button>
+            </div>
+          </div>
+          <div id="spSuggestGrid" class="topic-suggest-grid"></div>
+        </div>
+
+        <!-- 摺疊匣二：漸進式發佈與留言管理說明 ＋ 預留 API 設定匣 -->
+        <div class="card-box" id="spIntegrationDrawer" style="display:none;">
+          <div class="filter-bar" style="margin-bottom:0.65rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">漸進式發佈與留言管理說明 ＆ 預留官方 API 串接設定匣</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">現階段無須養複雜伺服器排程器，透過官方免費工具即可穩定管理排程與回覆；同時預留日後哥哥擴充自動發文之金鑰欄位。</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="ADM.toggleSocialApiDrawer()">收合說明匣</button>
+          </div>
+          <div class="f-grid">
+            <div style="background:#FAF8F4; border:1px solid var(--ad-line); border-left:4px solid var(--ad-navy); border-radius:4px; padding:0.9rem 1.05rem; font-size:0.86rem;">
+              <div style="font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.4rem;">第一階段（立即可用・零月費）：Meta Business Suite 免費四合一排程與收件匣</div>
+              <div style="margin-bottom:0.35rem;">1. <strong>圖文產製與把關</strong>：OP 或企劃於本看板完成 5 頁圖卡與文案，經老闆爸爸或導遊哥哥按下「核准放行」後，一鍵下載 <code>1080 × 1350</code> PNG 圖卡並複製附帶 <code>/?ref_post=編號</code> 之乾淨文案。</div>
+              <div style="margin-bottom:0.35rem;">2. <strong>免費排程與集中回留言</strong>：開啟 Meta Business Suite 即可一次排程發佈至 Facebook 粉專與 Instagram，並在單一收件匣集中處理 FB／IG 留言與私訊，一律專業引導進入「富元官網看透明價格」或「加官方 LINE（@rcl4844i）專人服務」。</div>
+              <div style="margin-bottom:0.65rem;">3. <strong>滿 7 天數據回填與小額助推</strong>：發佈滿 7 天由 OP 回填觸及與收藏數，挑出自然高收藏贏家貼文，每月僅投 NT$ 3,000–6,000 鎖定「宜蘭縣 30–65 歲」精準放大。</div>
+              <div class="action-row">
+                <a id="spMetaSuiteBtn" href="https://business.facebook.com/latest/home" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-navy">開啟 Meta Business Suite 排程與留言入口</a>
+                <a href="https://manager.line.biz/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">開啟 LINE Official Account 後台</a>
+              </div>
+            </div>
+
+            <div style="background:#FFFDF9; border:1px solid var(--ad-line); border-left:4px solid var(--ad-ochre); border-radius:4px; padding:0.9rem 1.05rem; font-size:0.86rem;">
+              <div style="font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.35rem;">第二階段預留設定匣：Meta Graph API ／ LINE Messaging API 金鑰欄位（供日後哥哥填入）</div>
+              <div style="font-size:0.8rem; color:var(--ad-muted); margin-bottom:0.6rem;" id="spApiStatusNote">目前狀態：採用第一階段免費手動排程模式；日後若申請企業權杖可由管理員於下方儲存。</div>
+              <form onsubmit="ADM.saveSocialApiSettings(event)">
+                <div class="f-grid">
+                  <div class="f-field">
+                    <label>Meta 粉絲專頁 Page ID（選填）</label>
+                    <input type="text" id="spApiMetaPageId" class="ctrl" placeholder="例如：1048291038472" />
+                  </div>
+                  <div class="f-field">
+                    <label>Meta Business Suite 快捷網址</label>
+                    <input type="text" id="spApiMetaSuiteUrl" class="ctrl" value="https://business.facebook.com/latest/home" />
+                  </div>
+                  <div class="f-field">
+                    <label>Meta Graph API 長期權杖（選填加密遮罩）</label>
+                    <input type="password" id="spApiMetaToken" class="ctrl" placeholder="日後由哥哥填入長期 Access Token" />
+                  </div>
+                  <div class="f-field">
+                    <label>LINE Messaging API Channel Token（選填）</label>
+                    <input type="password" id="spApiLineToken" class="ctrl" placeholder="日後由哥哥填入 Channel Access Token" />
+                  </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; margin-top:0.65rem;">
+                  <button type="submit" class="btn btn-sm btn-navy" id="btnSaveSpApiSettings">儲存預留 API 設定（限管理員）</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- 社群議題與成效管理總表 -->
+        <div class="card-box">
+          <div class="filter-bar">
+            <strong style="color:var(--ad-navy-dark);">社群議題協作、家人把關狀態與 7 日成效歸因清單</strong>
+            <div class="filter-inputs">
+              <select id="admSpFilterAxis" class="ctrl" onchange="ADM.loadSocialPosts()">
+                <option value="ALL">全部雙軸分類</option>
+                <option value="宜蘭出國實用剛需">宜蘭出國實用剛需（50%）</option>
+                <option value="日本秘境與微包團招牌">日本秘境與微包團招牌（50%）</option>
+              </select>
+              <select id="admSpFilterAppr" class="ctrl" onchange="ADM.loadSocialPosts()">
+                <option value="ALL">全部把關狀態</option>
+                <option value="點子收集中">點子收集中</option>
+                <option value="草稿待家人審核">草稿待家人審核</option>
+                <option value="家人已核准待發">家人已核准待發</option>
+                <option value="已發佈">已發佈</option>
+                <option value="暫緩不發">暫緩不發</option>
+              </select>
+              <select id="admSpFilterMode" class="ctrl" onchange="ADM.loadSocialPosts()">
+                <option value="ALL">全部成效檢視</option>
+                <option value="NEEDS_7DAY">滿 7 天待回填成效</option>
+                <option value="PENDING_FAMILY">待家人審核把關</option>
+                <option value="BOOST_WINNER">宜蘭小額助推贏家貼文</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>雙軸分類與提案人</th>
+                  <th>議題標題、協作筆記與官網歸因連結</th>
+                  <th>把關狀態與家人核准分流</th>
+                  <th>滿 7 天成效與助推標記</th>
+                  <th class="num">官網轉換單數</th>
+                  <th>圖卡匯出與操作</th>
+                </tr>
+              </thead>
+              <tbody id="admSocialPostsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- V5 新增：Social Kit v2 日系旅遊誌 L01–L04 × F01–F05 十頁輪播與多尺寸圖卡工作台 -->
+        <div class="card-box" id="socialKitV2Studio" style="border-top:3px solid var(--ad-navy);">
+          <div class="filter-bar" style="margin-bottom:0.65rem;">
+            <div>
+              <strong style="font-size:1.06rem; color:var(--ad-navy-dark);">Social Kit v2 日系旅遊誌圖卡與 IG 十頁輪播渲染工作台（L01–L04 × F01–F05 像素級色彩曲線）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">內建四款日系雜誌封面骨架、五款真實底片色彩曲線濾鏡、輪替記憶防重複與出版合規門檻（草稿自動標示「行程提案・待確認」與「團費歡迎洽詢」；正式聯絡欄鎖定 <code>03-961-6980</code> 與 <code>@rcl4844i</code>）。</div>
+            </div>
+            <span id="sk2GateStatusBadge" class="status-text s-amber"><span class="s-dot"></span>出版合規檢核中</span>
+          </div>
+
+          <div id="sk2RotationBanner" style="background:#FAF8F4; border:1px solid var(--ad-line); border-left:4px solid var(--ad-ochre); border-radius:4px; padding:0.6rem 0.9rem; margin-bottom:0.9rem; display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap; font-size:0.84rem;"></div>
+
+          <div class="brand-studio-grid">
+            <div>
+              <div class="f-grid" style="margin-bottom:0.75rem;">
+                <div class="f-field">
+                  <label>1. 選擇行程來源（草稿／精選路線／確定開團）</label>
+                  <select id="sk2SourceSelect" class="ctrl" onchange="SK2.onSourceChange()"></select>
+                </div>
+                <div class="f-field">
+                  <label>2. 選擇主視覺授權實景照片（含完團合規無肖像爭議照片）</label>
+                  <select id="sk2PhotoSelect" class="ctrl" onchange="SK2.setPhoto(this.value)"></select>
+                </div>
+                <div class="f-field full" style="background:#FFFDF9; border:1px solid var(--ad-line); padding:0.5rem 0.75rem; border-radius:4px;">
+                  <label style="cursor:pointer; font-size:0.84rem;">
+                    <input type="checkbox" id="sk2ConfirmedToggle" onchange="SK2.onToggleConfirmed(this.checked)" />
+                    已由業務確認價格、團位與出團主體（取消勾選或選取草稿時，圖卡與文案一律強制顯示「行程提案・待確認」與「團費歡迎洽詢」）
+                  </label>
+                </div>
+              </div>
+
+              <!-- L01–L04 封面骨架 × F01–F05 底片濾鏡 -->
+              <div style="margin-bottom:0.65rem;">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.35rem;">3. 封面排版骨架（L01–L04）：</div>
+                <div class="action-row">
+                  <button type="button" class="btn btn-sm" data-sk2-layout="L01" onclick="SK2.setLayout('L01')">L01 滿版直排（思源宋體）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-layout="L02" onclick="SK2.setLayout('L02')">L02 留白相框（米白底）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-layout="L03" onclick="SK2.setLayout('L03')">L03 分割書封（左30%留白）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-layout="L04" onclick="SK2.setLayout('L04')">L04 雜誌刊首（VOL.期刊）</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:0.75rem;">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.35rem;">4. 全篇統一底片色彩曲線濾鏡（F01–F05 真實 RGB Gain / Offset / Black Lift 像素運算）：</div>
+                <div class="action-row">
+                  <button type="button" class="btn btn-sm" data-sk2-filter="F01" onclick="SK2.setFilter('F01')">F01 琥珀底片（秋楓古街）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-filter="F02" onclick="SK2.setFilter('F02')">F02 暗調奢華（城市精品）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-filter="F03" onclick="SK2.setFilter('F03')">F03 雪國霧藍（冬季雪景）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-filter="F04" onclick="SK2.setFilter('F04')">F04 森系墨綠（山林溪流）</button>
+                  <button type="button" class="btn btn-sm" data-sk2-filter="F05" onclick="SK2.setFilter('F05')">F05 奶油日光（春日親子）</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <div class="action-row">
+                  <button type="button" class="btn btn-sm btn-navy" data-sk2-fmt="ig_carousel" onclick="SK2.setFormatMode('ig_carousel')">IG 十頁輪播 (1080×1350)</button>
+                  <button type="button" class="btn btn-sm" data-sk2-fmt="line_square" onclick="SK2.setFormatMode('line_square')">LINE 方圖 (1080×1080)</button>
+                  <button type="button" class="btn btn-sm" data-sk2-fmt="ig_story" onclick="SK2.setFormatMode('ig_story')">IG 限時動態 (1080×1920)</button>
+                </div>
+                <label style="font-size:0.78rem; color:var(--ad-muted); cursor:pointer;">
+                  <input type="checkbox" onchange="SK2.toggleSafeZone(this.checked)" /> 顯示限動上下 250px 安全邊距輔助線
+                </label>
+              </div>
+
+              <!-- P01–P10 頁碼切換與單頁文字微調 -->
+              <div id="sk2SlideTabsWrap">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.35rem;">5. 點選切換 IG 十頁輪播角色（內頁自動交替留白四格、路線時間軸、分割與滿版，不十張同底圖）：</div>
+                <div class="slide-tabs-row" id="sk2SlideTabsRow" style="margin-bottom:0.65rem;"></div>
+                <div style="background:#FAF8F4; border:1px solid var(--ad-line); border-radius:4px; padding:0.75rem; margin-bottom:0.8rem;">
+                  <div class="f-grid">
+                    <div class="f-field"><label>本頁主標題（文字圖層即時渲染）</label><input type="text" id="sk2SlideHeadInput" class="ctrl" oninput="SK2.onSlideTextEdit()" /></div>
+                    <div class="f-field"><label>副標／餐宿備註</label><input type="text" id="sk2SlideSubInput" class="ctrl" oninput="SK2.onSlideTextEdit()" /></div>
+                    <div class="f-field full"><label>本頁短句內文（依頁次角色自動排版）</label><input type="text" id="sk2SlideBodyInput" class="ctrl" oninput="SK2.onSlideTextEdit()" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 三平台零 Emoji 標準文案輸出 -->
+              <div class="f-grid three" style="margin-bottom:0.8rem;">
+                <div class="f-field">
+                  <label>IG-caption.txt（零 Emoji）</label>
+                  <textarea id="sk2CopyIg" class="ctrl" rows="4"></textarea>
+                  <div style="display:flex; gap:0.35rem; margin-top:0.3rem;">
+                    <button type="button" class="btn btn-sm" onclick="SK2.copyTxt('ig')">複製</button>
+                    <button type="button" class="btn btn-sm" onclick="SK2.downloadTxtFile('ig')">下載 .txt</button>
+                  </div>
+                </div>
+                <div class="f-field">
+                  <label>LINE.txt（@rcl4844i）</label>
+                  <textarea id="sk2CopyLine" class="ctrl" rows="4"></textarea>
+                  <div style="display:flex; gap:0.35rem; margin-top:0.3rem;">
+                    <button type="button" class="btn btn-sm" onclick="SK2.copyTxt('line')">複製</button>
+                    <button type="button" class="btn btn-sm" onclick="SK2.downloadTxtFile('line')">下載 .txt</button>
+                  </div>
+                </div>
+                <div class="f-field">
+                  <label>IG-story.txt（限動短句）</label>
+                  <textarea id="sk2CopyStory" class="ctrl" rows="4"></textarea>
+                  <div style="display:flex; gap:0.35rem; margin-top:0.3rem;">
+                    <button type="button" class="btn btn-sm" onclick="SK2.copyTxt('story')">複製</button>
+                    <button type="button" class="btn btn-sm" onclick="SK2.downloadTxtFile('story')">下載 .txt</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button type="button" class="btn btn-navy" onclick="SK2.downloadCurrentPng()">下載目前預覽 PNG 圖檔</button>
+                <button type="button" class="btn btn-terra" onclick="SK2.downloadAllTenCarouselPngs()">一鍵匯出 IG 十頁輪播全套 10 張 PNG</button>
+                <button type="button" class="btn btn-green" onclick="SK2.saveToSocialSchedule()">存入排程看板並記錄 L/F 輪替碼</button>
+              </div>
+            </div>
+
+            <div class="canvas-preview-frame">
+              <canvas id="sk2PreviewCanvas" width="1080" height="1350" class="brand-canvas-el"></canvas>
+              <div style="font-size:0.78rem; color:var(--ad-muted); text-align:center;">
+                清晰真實宋體／黑體文字圖層 · 零 AI 亂碼字 · 連動 <code>@rcl4844i</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 議題管理頁內建：一鍵輸出富元標準品牌圖卡 PNG 面板 (1080 × 1350 純前端 Canvas) -->
+        <div class="card-box" id="inlineBrandCardStudio">
+          <div class="filter-bar" style="margin-bottom:0.85rem;">
+            <div>
+              <strong style="font-size:1.04rem; color:var(--ad-navy-dark);">品牌圖卡預覽與一鍵下載 PNG 工作台（1080 × 1350 高解析度純前端繪製）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">鎖定富元標準配色（深海藍 #0F3554、宣紙米白 #FAF7F2、晨曦暖金 #C88A36、深炭黑 #1C252C）與向量標誌，零外部伺服器相依。</div>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn btn-sm btn-navy" id="btnInlineModeCarousel" onclick="ADM.setInlineCardMode('carousel')">模式 A：IG / FB 五頁滑動知識圖卡</button>
+              <button type="button" class="btn btn-sm" id="btnInlineModeLine" onclick="ADM.setInlineCardMode('line_senior')">模式 B：官方 LINE 長輩好讀單張大字轉傳卡</button>
+            </div>
+          </div>
+
+          <div class="brand-studio-grid">
+            <div>
+              <div class="f-grid" style="margin-bottom:0.75rem;">
+                <div class="f-field full">
+                  <label>選擇要預覽與匯出圖卡之社群議題</label>
+                  <select id="bcPostSelect" class="ctrl" onchange="ADM.selectBrandCardPost(Number(this.value))"></select>
+                </div>
+              </div>
+
+              <div id="inlineCarouselControls">
+                <div style="margin-bottom:0.5rem; font-size:0.84rem; font-weight:700; color:var(--ad-navy-dark);">切換預覽頁碼（01/05 至 05/05，尾頁自動印上官網與羅東門市標準聯絡欄）：</div>
+                <div class="slide-tabs-row" id="inlineSlideTabs" style="margin-bottom:0.8rem;">
+                  <button type="button" class="slide-tab-btn active" onclick="ADM.setInlineSlideIdx(0)">第 1 頁 (01/05 封面)</button>
+                  <button type="button" class="slide-tab-btn" onclick="ADM.setInlineSlideIdx(1)">第 2 頁 (02/05)</button>
+                  <button type="button" class="slide-tab-btn" onclick="ADM.setInlineSlideIdx(2)">第 3 頁 (03/05)</button>
+                  <button type="button" class="slide-tab-btn" onclick="ADM.setInlineSlideIdx(3)">第 4 頁 (04/05)</button>
+                  <button type="button" class="slide-tab-btn" onclick="ADM.setInlineSlideIdx(4)">第 5 頁 (05/05 尾頁)</button>
+                </div>
+
+                <div style="background:#FAF8F4; border:1px solid var(--ad-line); border-radius:4px; padding:0.85rem; margin-bottom:0.85rem;">
+                  <div class="f-field" style="margin-bottom:0.55rem;">
+                    <label id="inlineSlideHeadingLbl">本頁圖卡大標題（即時連動右側畫布）</label>
+                    <input type="text" id="inlineSlideHeadingInp" class="ctrl" oninput="ADM.onInlineSlideTextEdit()" />
+                  </div>
+                  <div class="f-field">
+                    <label>本頁圖卡重點內文（自動斷行排版）</label>
+                    <textarea id="inlineSlideBodyInp" class="ctrl" rows="3" oninput="ADM.onInlineSlideTextEdit()"></textarea>
+                  </div>
+                  <div style="display:flex; justify-content:flex-end; margin-top:0.55rem;">
+                    <button type="button" class="btn btn-sm" onclick="ADM.saveInlineSlidesToPost()">將微調後圖卡文字存回此議題</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="inlineLineModeHint" style="display:none; background:#FAF8F4; border:1px solid var(--ad-line); border-radius:4px; padding:0.9rem; margin-bottom:0.85rem; font-size:0.88rem;">
+                <strong style="color:var(--ad-navy-dark);">模式 B（官方 LINE 長輩好讀單張大字轉傳卡）說明：</strong>
+                <p style="margin:0.35rem 0 0; color:var(--ad-muted);">自動擷取本議題核心重點濃縮為高對比超大字單張圖卡（1080 × 1350），底部清晰印上羅東高中正對面一樓門市電話 <code>03-961-6980</code> 與官方 LINE <code>@rcl4844i</code>，方便熟客直接轉傳宜蘭親友與早覺會群組。</p>
+              </div>
+
+              <div class="action-row">
+                <button type="button" class="btn btn-navy" onclick="ADM.downloadCurrentBrandCard('inline')">下載目前預覽圖卡 PNG (1080×1350)</button>
+                <button type="button" class="btn btn-terra" id="btnInlineDownloadAll5" onclick="ADM.downloadAllFiveSlides('inline')">一次下載全部 5 張知識圖卡 PNG</button>
+                <button type="button" class="btn" onclick="ADM.copyPostCleanCaption()">複製本篇文案（含官網追蹤連結）</button>
+              </div>
+            </div>
+
+            <div class="canvas-preview-frame">
+              <canvas id="inlineBrandCardCanvas" width="1080" height="1350" class="brand-canvas-el"></canvas>
+              <div style="font-size:0.78rem; color:var(--ad-muted); text-align:center;">實際輸出解析度：1080 × 1350 px（4:5 標準滿版比例）</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           5. 客戶資料管理（護照號碼與身分證字號寫入 SQLite 全面採 ENCv1 加密）
+           ================================================================== -->
+      <section id="sec-customers" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>客戶資料管理與護照效期檢核（敏感個資加密保護）</h2>
+            <p>客戶護照號碼與身分證字號於資料庫底層全面採伺服器金鑰認證加密 (ENCv1) 儲存，列表預設遮罩顯示；整批匯出 CSV 嚴格鎖定僅管理員 (admin) 可操作。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-terra" onclick="ADM.switchSec('outreach')">前往熟客到期提醒與舊客簡訊喚醒</button>
+            <button type="button" class="btn" id="btnExportCustCsv" onclick="ADM.exportCustomersCsv()">整批匯出客戶總表 CSV（限管理員）</button>
+            <button type="button" class="btn btn-navy" onclick="ADM.openCustomerModal(null)">新增客戶資料</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="filter-bar">
+            <div class="filter-inputs">
+              <select id="admCustCat" class="ctrl" onchange="ADM.loadCustomers()">
+                <option value="ALL">全部客群分類</option>
+                <option value="公會社團窗口">公會社團窗口</option>
+                <option value="孝親小包團子女">孝親小包團子女</option>
+                <option value="在地長輩直客">在地長輩直客</option>
+                <option value="羅東高中教職員／門市散客">羅東高中教職員／門市散客</option>
+              </select>
+              <select id="admCustAlert" class="ctrl" onchange="ADM.loadCustomers()">
+                <option value="ALL">全部護照效期狀態</option>
+                <option value="ALERT_ONLY">只看需換發或尚未建檔名單</option>
+              </select>
+              <input type="search" id="admCustQ" class="ctrl" placeholder="搜尋姓名、電話、飲食或長輩行動備註..." oninput="ADM.loadCustomers()" />
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>姓名與服務單位</th>
+                  <th>分類</th>
+                  <th>聯絡電話與 LINE</th>
+                  <th>飲食禁忌與長輩行動備註</th>
+                  <th>加密身分證與護照效期狀態</th>
+                  <th class="num">歷史累積金額</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="admCustomersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           6. 日常收支、紅字沖正與薪資損益核算
+           ================================================================== -->
+      <section id="sec-accounting" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>日常收支、退佣回扣與員工薪資損益核算</h2>
+            <p>一般職能角色可登打日常團費收支、日圓退水與開立「紅字沖正單」；外聘員工薪資明細與全社稅前淨利潤嚴格鎖定僅管理員 (admin) 可見。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-terra" onclick="ADM.openAccountingModal('JPY')">登錄日本日圓退佣（自動折算）</button>
+            <button type="button" class="btn btn-navy" onclick="ADM.openAccountingModal('NORMAL')">新增日常收支分錄</button>
+            <button type="button" class="btn" id="btnExportAccCsv" onclick="ADM.exportAccountingCsv()">匯出完整損益 CSV（限管理員）</button>
+          </div>
+        </div>
+
+        <div class="metrics-grid five">
+          <div class="metric-box">
+            <div class="metric-label" id="accLblRev">總營業收入</div>
+            <div class="metric-val" id="accValRev">NT$ --</div>
+            <div class="metric-note" id="accNoteRev">團費收款與退佣代辦合計</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">表面團費毛利</div>
+            <div class="metric-val" id="accValSurf">NT$ --</div>
+            <div class="metric-note" id="accNoteDirect">直接團控成本：NT$ --</div>
+          </div>
+          <div class="metric-box primary-focus">
+            <div class="metric-label">退佣回扣與證件代辦淨收</div>
+            <div class="metric-val" id="accValReb">NT$ --</div>
+            <div class="metric-note" id="accNoteReb">護照／機票同業／日本回扣</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">員工薪資勞健保與門市管銷</div>
+            <div class="metric-val" id="accValOpex" style="color:var(--ad-red);">NT$ --</div>
+            <div class="metric-note" id="accNotePayroll">僅管理員可見</div>
+          </div>
+          <div class="metric-box profit-focus">
+            <div class="metric-label">真實稅前淨利潤</div>
+            <div class="metric-val" id="accValNet" style="color:var(--ad-terra);">NT$ --</div>
+            <div class="metric-note" id="accNoteGoal">僅管理員可見</div>
+          </div>
+        </div>
+
+        <!-- 固定支出與真實人事薪資結構設定表（僅 admin 可見） -->
+        <div class="card-box" id="payrollCardBox" style="display:none;">
+          <div class="filter-bar" style="margin-bottom:0.65rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">管理員專屬：固定人事薪資與門市管銷月度基準設定表（僅 admin 可見與修改）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">明確區分：2 名非家人正式聘僱員工（含雇主勞健保、6%勞退與14個月年終攤提）、哥哥（家人導遊兼系統維護）、爸爸（負責人固定薪資為 0）。</div>
+            </div>
+            <div id="payrollSummaryText" style="font-size:0.88rem; font-weight:700; color:var(--ad-navy);"></div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>成員／費用項目</th>
+                  <th>編制屬性</th>
+                  <th class="num">月本薪／固定津貼</th>
+                  <th class="num">雇主勞健保與6%勞退</th>
+                  <th class="num">14個月年終／管銷月攤提</th>
+                  <th class="num">月固定成本合計</th>
+                  <th>說明備註</th>
+                  <th>調整</th>
+                </tr>
+              </thead>
+              <tbody id="admPayrollBody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:0.85rem; padding:0.8rem 1rem; background:#F6F4EF; border:1px solid var(--ad-line); border-radius:4px; display:flex; align-items:center; justify-content:space-between; gap:0.8rem; flex-wrap:wrap; font-size:0.88rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">哥哥（領隊兼導遊＋系統維護）月收入結構試算：</strong>
+              <span>固定系統維護津貼 15,000 元 ＋ 日本線領隊兼導遊（250元/人/天）＋ 純領隊（100元/人/天）</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+              <label>本月日本團人天數：<input type="number" id="broJpPaxDays" class="ctrl" value="180" min="0" style="width:82px; padding:0.25rem 0.45rem;" oninput="ADM.recalcBrotherIncome()" /></label>
+              <label>純領隊人天數：<input type="number" id="broLdPaxDays" class="ctrl" value="0" min="0" style="width:74px; padding:0.25rem 0.45rem;" oninput="ADM.recalcBrotherIncome()" /></label>
+              <strong id="broIncomeResult" style="color:var(--ad-green);">哥哥預估月總收入：NT$ 60,000（已達標月收 5 萬以上）</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 會計總帳明細表 -->
+        <div class="card-box">
+          <div class="filter-bar">
+            <div class="filter-inputs">
+              <select id="admAccScope" class="ctrl" onchange="ADM.loadAccounting()">
+                <option value="month">本月收支明細</option>
+                <option value="year">本年度全期帳務</option>
+                <option value="all">歷史全部帳務</option>
+              </select>
+              <select id="admAccType" class="ctrl" onchange="ADM.loadAccounting()">
+                <option value="ALL">全部收支別</option>
+                <option value="INCOME">收入與退佣科目</option>
+                <option value="EXPENSE">支出成本科目</option>
+              </select>
+              <input type="search" id="admAccQ" class="ctrl" placeholder="搜尋團號、對象或摘要..." oninput="ADM.loadAccounting()" />
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>入帳日期</th>
+                  <th>收支別</th>
+                  <th>會計科目</th>
+                  <th>帳務摘要說明</th>
+                  <th>歸屬／團號</th>
+                  <th>收付對象</th>
+                  <th class="num">原幣與匯率</th>
+                  <th class="num">新台幣金額</th>
+                  <th>結算狀態</th>
+                  <th>操作（紅字沖正）</th>
+                </tr>
+              </thead>
+              <tbody id="admAccountingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           7. 前台常設收費與社群標誌設定專頁（嚴格鎖定僅 admin 專屬）
+           ================================================================== -->
+      <section id="sec-site-settings" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>前台常設收費表、官方社群連結與五款品牌標誌設定（admin 專屬）</h2>
+            <p>直接管理公開官網之品牌標誌（預設套用方案五：1998 經典金陽煥新版）、FB/IG/LINE 導流按鈕網址，以及護照簽證機票常設收費標準。</p>
+          </div>
+        </div>
+
+        <!-- 7A. 五款品牌標誌一鍵切換開關 -->
+        <div class="card-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">全站品牌標誌一鍵切換開關（即時同步前台官網與後台導覽列）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">預設套用老闆拍板之「方案五：1998 經典金陽煥新版 (logo-1998-gold-revival.svg)」，點擊任一款即可即時切換全站標誌。</div>
+            </div>
+            <span id="backupStatusBadge" style="font-size:0.82rem; font-weight:700; color:var(--ad-green);">自動快照備份啟用中</span>
+          </div>
+          <div id="logoSelectorGrid" class="logo-selector-grid"></div>
+        </div>
+
+        <!-- 7B. 官方社群連結、門市資訊與選填 Gemini API Key -->
+        <div class="card-box">
+          <form onsubmit="ADM.saveSiteSettings(event)">
+            <div style="margin-bottom:0.75rem;">
+              <strong style="color:var(--ad-navy-dark);">前台頂部／側邊／頁尾社群導流連結與選填智慧解析設定</strong>
+            </div>
+            <div class="f-grid three">
+              <div class="f-field">
+                <label>官方 LINE 好友連結網址 *</label>
+                <input type="text" id="setLineUrl" class="ctrl" required />
+              </div>
+              <div class="f-field">
+                <label>官方 LINE 顯示帳號 ID *</label>
+                <input type="text" id="setLineId" class="ctrl" required />
+              </div>
+              <div class="f-field">
+                <label>Facebook 粉絲專頁網址 *</label>
+                <input type="text" id="setFbUrl" class="ctrl" required />
+              </div>
+              <div class="f-field">
+                <label>Instagram 官方帳號網址 *</label>
+                <input type="text" id="setIgUrl" class="ctrl" required />
+              </div>
+              <div class="f-field">
+                <label>門市服務電話 *</label>
+                <input type="text" id="setStorePhone" class="ctrl" required />
+              </div>
+              <div class="f-field">
+                <label>門市營業時間說明 *</label>
+                <input type="text" id="setStoreHours" class="ctrl" required />
+              </div>
+              <div class="f-field" style="grid-column:span 2;">
+                <label>門市完整地址 *</label>
+                <input type="text" id="setStoreAddr" class="ctrl" required />
+              </div>
+              <div class="f-field">
+                <label>選填 Gemini API Key（供貼上行程語意歸類，未填自動採離線規則解析）</label>
+                <input type="password" id="setGeminiKey" class="ctrl" placeholder="留空維持現狀，未填亦完整支援離線拆解" />
+              </div>
+              <div class="f-field">
+                <label>觀光署法定揭露：公司代表人姓名 *</label>
+                <input type="text" id="setCompRep" class="ctrl" placeholder="如：陳慶元" />
+              </div>
+              <div class="f-field">
+                <label>中華民國旅行業品質保障協會會員編號 *</label>
+                <input type="text" id="setTqaaNo" class="ctrl" placeholder="如：品保協會會員（宜 0028 號）" />
+              </div>
+              <div class="f-field">
+                <label>選填 LINE Channel Secret（啟用 /api/webhook/line HMAC 簽章驗真）</label>
+                <input type="password" id="setLineSecret" class="ctrl" placeholder="留空維持現狀，日後串接正式帳號填入" />
+              </div>
+              <div class="f-field full">
+                <label>觀光署法定保險揭露文字（同步顯示於官網頁尾與定型化契約） *</label>
+                <input type="text" id="setInsDisclosure" class="ctrl" />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:0.85rem;">
+              <button type="submit" class="btn btn-navy">儲存社群連結與網站設定</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 7C. 前台常設護照簽證與機票收費表管理 (service_rates) -->
+        <div class="card-box">
+          <div class="filter-bar">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">前台常設證件簽證與機票代訂收費表 (service_rates)</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">修改規費或代辦服務費後將立即同步更新至前台官網收費表與預約下拉選單；內部代送成本不會對外公開。</div>
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" onclick="ADM.openServiceRateModal(null)">＋ 新增常設收費項目</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>代碼與服務項目名稱</th>
+                  <th>分類</th>
+                  <th class="num">政府規費</th>
+                  <th class="num">代辦服務費</th>
+                  <th class="num">對外實收總價</th>
+                  <th class="num">內部成本</th>
+                  <th>工作天與應備文件</th>
+                  <th>公開狀態</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="admServiceRatesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           8. 五角色權限控管、破底價簽核、員工帳號與資安稽核紀錄
+           ================================================================== -->
+      <section id="sec-permissions" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>五種角色權限控管、破底價簽核匣與資安稽核中心</h2>
+            <p>區分管理員（admin：老闆本人、爸爸、哥哥）與四大一般職能角色（op、tour_guide、account、marketing），前端顯隱與後端 Session + HTTP 403 雙重鎖定。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-terra" onclick="ADM.openLowMarginRequestModal()">新增低於 12% 毛利破例簽核申請</button>
+          </div>
+        </div>
+
+        <!-- 低毛利（<12%）破例出單簽核匣 -->
+        <div class="card-box">
+          <div class="filter-bar" style="margin-bottom:0.65rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">低於 12% 安全毛利底線 — 破例上架／出單待簽核匣</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">當草稿或開團梯次毛利率低於 12% 時，系統自動鎖定移入精選庫與公開上架，須送交管理員 (admin) 核准放行後方可推進。</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>申請時間</th>
+                  <th>申請人</th>
+                  <th>標的代碼與案名</th>
+                  <th class="num">擬報售價 / 成本</th>
+                  <th class="num">預估毛利率</th>
+                  <th>破例原因說明</th>
+                  <th>簽核狀態與管理員裁示</th>
+                </tr>
+              </thead>
+              <tbody id="admApprovalsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 五種角色權限控管對照總表 -->
+        <div class="card-box">
+          <div style="margin-bottom:0.65rem;">
+            <strong style="color:var(--ad-navy-dark);">五種角色權限控管對照總表（admin 管理員 vs 四大職能角色）</strong>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>功能模組與核心機密資產</th>
+                  <th>admin 管理員（老闆・爸爸・哥哥）</th>
+                  <th>op 團務行政</th>
+                  <th>tour_guide 領隊導遊</th>
+                  <th>account 會計出納</th>
+                  <th>marketing 社群管理</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>日常基礎互通操作（建草稿、推進 ≥12% 行程上下架、查歷史成本、處理官網預約私訊、排程貼文、日常收款與紅字沖正）</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>完整權限</span></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>互通授權</span></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>互通授權</span></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>互通授權</span></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>互通授權</span></td>
+                </tr>
+                <tr>
+                  <td><strong>1. 即時營運損益分析與全社稅前淨利總額</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>唯一可見</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                </tr>
+                <tr>
+                  <td><strong>2. 外聘員工薪資明細與固定管銷設定</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>唯一可見可改</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截（防比薪）</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                </tr>
+                <tr>
+                  <td><strong>3. 低於 12% 毛利破例報價簽核放行</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>唯一核准放行</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送簽</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送簽</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送簽</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送簽</span></td>
+                </tr>
+                <tr>
+                  <td><strong>4. 前台常設收費表、社群連結與五款標誌切換</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>唯一可設定</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                </tr>
+                <tr>
+                  <td><strong>5. 熟客名單／三竹簡訊發送 CSV 整批匯出、傳票硬刪除、員工帳密管理與資安稽核 (audit_logs)</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>唯一最高權限</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截（僅可紅字沖正）</span></td>
+                  <td><span class="status-text s-red"><span class="s-dot"></span>API 403 攔截</span></td>
+                </tr>
+                <tr>
+                  <td><strong>6. 社群議題看板「家人把關核准放行／標記發佈」(/api/social-posts/&lt;id&gt;/approve)</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>家人核准放行</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送審／回填數據（核准 403）</span></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>家人核准放行（哥哥導遊）</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送審（核准 403）</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅可送審／回填數據（核准 403）</span></td>
+                </tr>
+                <tr>
+                  <td><strong>7. 單團預決算結團鎖帳與解除鎖帳 (/api/tour-settlement/&lt;code&gt;/lock)</strong></td>
+                  <td><span class="status-text s-green"><span class="s-dot"></span>可鎖帳與解鎖</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>可鎖帳（解鎖 403）</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>可鎖帳（解鎖 403）</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>可對帳鎖帳（解鎖 403）</span></td>
+                  <td><span class="status-text s-amber"><span class="s-dot"></span>僅檢視成本摘要</span></td>
+                </tr>
+                <tr>
+                  <td><strong>8. 完團 AI 相簿肖像授權自動攔截 (/api/album-photos/&lt;id&gt;/push-to-social)</strong></td>
+                  <td colspan="5"><span class="status-text s-red"><span class="s-dot"></span>系統硬性法遵防呆：凡含未勾選公開授權團員之照片一律鎖定私密留念，任何角色嘗試轉發社群皆回傳 HTTP 403</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 管理員專屬：後台員工帳號密碼管理 (users) -->
+        <div class="card-box" id="adminUsersCard" style="display:none;">
+          <div class="filter-bar">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">管理員專屬：員工個人帳號與 PBKDF2 雜湊密碼管理 (users)</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">所有密碼皆經 20 萬次 PBKDF2-HMAC-SHA256 加鹽雜湊儲存；員工離職可一鍵停用帳號並立即強制踢出既有登入連線。</div>
+            </div>
+            <button type="button" class="btn btn-navy btn-sm" onclick="ADM.openUserModal(null)">＋ 新增員工帳號</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>登入帳號</th>
+                  <th>姓名與職稱顯示</th>
+                  <th>授權角色</th>
+                  <th>帳號狀態</th>
+                  <th>最後登入時間</th>
+                  <th>密碼重設與管理</th>
+                </tr>
+              </thead>
+              <tbody id="admUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 管理員專屬：系統資安與權限攔截稽核紀錄 (audit_logs) -->
+        <div class="card-box" id="auditLogsCard" style="display:none;">
+          <div class="filter-bar" style="margin-bottom:0.65rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">管理員專屬：資安防禦與敏感操作稽核紀錄 (audit_logs)</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">自動記錄帳號登入登出、連續密碼錯誤封鎖、匯出客戶名單、破底價簽核、紅字沖正及所有非 admin 越權攔截事件。</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間</th>
+                  <th>操作人／來源</th>
+                  <th>動作類別</th>
+                  <th>關聯標的</th>
+                  <th>詳細內容說明</th>
+                  <th>結果標記</th>
+                </tr>
+              </thead>
+              <tbody id="admAuditLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           8. 旅客行前乾貨與 VIP 互動隨身手冊（雙層級商業分流・防白嫖・促加購）
+           ================================================================== -->
+      <section id="sec-guides" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>旅客行前乾貨與 VIP 多日互動隨身手冊</h2>
+            <p>第一層級免費贈送買機票訂房散客「2 至 3 頁航點乾貨 PDF」促成包車與住宿加購；第二層級提供付費客製可折抵戶與孝親小包團貴賓專屬高熵加密「VIP 多日互動隨身手冊網頁」。</p>
+          </div>
+        </div>
+
+        <div class="f-grid" style="margin-bottom:1.1rem;">
+          <!-- 第一層級：10 秒產出 2-3 頁航點乾貨指南 -->
+          <div class="card-box" id="liteGuideGenCard" style="border-top:3px solid var(--ad-terra); margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
+              <strong style="color:var(--ad-navy-dark); font-size:1rem;">第一層級（主力免費贈品・10 秒產出）：2–3 頁輕量航點乾貨 PDF</strong>
+              <span class="status-text s-amber"><span class="s-dot"></span>機票／訂房散客贈品</span>
+            </div>
+            <p style="margin:0 0 0.8rem; font-size:0.83rem; color:var(--ad-muted);">
+              從代辦訂單點選帶入或直接選航點，零手打細節即刻生成 A4／手機適讀乾貨指南（含機場進市區交通比較表、必吃名店、入境提醒與底部官方 LINE 代訂導購卡）。
+            </p>
+            <form onsubmit="ADM.submitCreateLiteGuide(event)" style="display:flex; flex-direction:column; gap:0.65rem;">
+              <input type="hidden" id="gdeLiteRtlId" />
+              <input type="hidden" id="gdeLiteOrderRef" />
+              <div class="f-field">
+                <label>快速帶入既有散客／代訂機票訂單（選填，自動填入姓名與航班摘要）</label>
+                <select id="gdeLiteOrderSelect" class="ctrl" onchange="ADM.onSelectLiteOrder(this.value)">
+                  <option value="">— 直接手動輸入或從訂單列表一鍵帶入 —</option>
+                </select>
+              </div>
+              <div class="f-grid">
+                <div class="f-field">
+                  <label>選擇熱門航點知識庫 *</label>
+                  <select id="gdeLiteDest" class="ctrl" onchange="ADM.onLiteDestChange()">
+                    <option value="NGO">日本名古屋・中部國際機場 (NGO)</option>
+                    <option value="CTS">日本北海道・新千歲國際機場 (CTS)</option>
+                    <option value="NGO_CTS">日本名古屋進・新千歲出（雙航點縱斷線）</option>
+                    <option value="FUK">日本九州・福岡國際機場 (FUK)</option>
+                    <option value="SDJ">日本東北・仙台國際機場 (SDJ)</option>
+                    <option value="TYO">日本東京・成田／羽田國際機場 (TYO)</option>
+                    <option value="KIX">日本關西・大阪關西國際機場 (KIX)</option>
+                    <option value="DAD">越南中部與海島・峴港／富國島 (DAD)</option>
+                    <option value="CUSTOM">其他自訂城市（搭配 Gemini 金鑰自動生成）</option>
+                  </select>
+                </div>
+                <div class="f-field">
+                  <label>旅客姓名抬頭 *</label>
+                  <input type="text" id="gdeLiteCustomer" class="ctrl" placeholder="例如：林志豪 先生／闔家貴賓" required />
+                </div>
+              </div>
+              <div class="f-field" id="gdeLiteCustomCityWrap" style="display:none;">
+                <label>自訂目的地城市名稱</label>
+                <input type="text" id="gdeLiteCustomCity" class="ctrl" placeholder="例如：日本四國高松、沖繩那霸、泰國清邁" />
+              </div>
+              <div class="f-grid">
+                <div class="f-field">
+                  <label>預計出發日期</label>
+                  <input type="date" id="gdeLiteDate" class="ctrl" />
+                </div>
+                <div class="f-field">
+                  <label>航班或訂房摘要（印於首頁抬頭）</label>
+                  <input type="text" id="gdeLiteFlight" class="ctrl" placeholder="例如：星宇航空 JX838 桃園飛名古屋" />
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:0.25rem;">
+                <button type="submit" class="btn btn-terra">10 秒產出航點乾貨指南（另存 PDF 傳 LINE）</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 第二層級：VIP 多天數互動隨身手冊網頁 -->
+          <div class="card-box" id="vipGuideGenCard" style="border-top:3px solid var(--ad-navy); margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
+              <strong style="color:var(--ad-navy-dark); font-size:1rem;">第二層級（高毛利專屬）：VIP 多日互動隨身手冊網頁</strong>
+              <span class="status-text s-green"><span class="s-dot"></span>付費客製可折抵／小包團貴賓</span>
+            </div>
+            <p style="margin:0 0 0.8rem; font-size:0.83rem; color:var(--ad-muted);">
+              產出不可猜測之高熵加密網址 <code>/guide/&lt;通行碼&gt;</code>，內建「行程｜地圖點位｜住宿預算｜行前手冊」四分頁、雨雪室內備案開關與未訂飯店一鍵跳轉官方 LINE 同業代訂按鈕。
+            </p>
+            <form onsubmit="ADM.submitCreateVipGuide(event)" style="display:flex; flex-direction:column; gap:0.65rem;">
+              <div class="f-grid">
+                <div class="f-field">
+                  <label>選擇手冊內容來源 *</label>
+                  <select id="gdeVipSourceType" class="ctrl" onchange="ADM.populateVipGuideTargets()">
+                    <option value="PRESET_17D">客製示範：2026 日本冬季 17 天深度之旅（名古屋進・新千歲出）</option>
+                    <option value="PRESET_KYUSHU">包團示範：九州由布院別府溫泉孝親慢旅五日</option>
+                    <option value="GROUP_TOUR">從「3. 開團招攬區」現有梯次一鍵轉換</option>
+                    <option value="ITINERARY">從「2. 精選行程庫」現有行程一鍵轉換</option>
+                  </select>
+                </div>
+                <div class="f-field" id="gdeVipTargetWrap" style="display:none;">
+                  <label>指定開團梯次或精選行程</label>
+                  <select id="gdeVipTargetId" class="ctrl" onchange="ADM.onVipTargetChange()"></select>
+                </div>
+              </div>
+              <div class="f-grid">
+                <div class="f-field">
+                  <label>專屬貴賓／小包團單位名稱 *</label>
+                  <input type="text" id="gdeVipCustomer" class="ctrl" placeholder="例如：陳府家族孝親包團 ／ 羅東商業公會貴賓" required />
+                </div>
+                <div class="f-field">
+                  <label>出發日期或檔期</label>
+                  <input type="text" id="gdeVipDate" class="ctrl" placeholder="例如：2026-12-07" />
+                </div>
+              </div>
+              <div class="f-field">
+                <label>自訂手冊主標題（留空自動帶入行程名稱）</label>
+                <input type="text" id="gdeVipTitle" class="ctrl" placeholder="留空將自動套用所選行程或客製範本標題" />
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:0.25rem;">
+                <button type="submit" class="btn btn-navy">產出 VIP 高熵加密互動隨身手冊</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="filter-bar">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">已建立之旅客乾貨指南與 VIP 互動隨身手冊清單 (travel_guides)</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">所有公開連結皆採用 144-bit 高熵隨機通行碼（嚴禁流水號防爬蟲遍歷），可隨時一鍵停用連結或重設通行碼。</div>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <select id="gdeFilterTier" class="ctrl" onchange="ADM.loadTravelGuides()">
+                <option value="ALL">全部層級</option>
+                <option value="LITE_PDF">第一層級：2–3 頁航點乾貨 PDF</option>
+                <option value="VIP_WEB">第二層級：VIP 多日互動隨身手冊</option>
+              </select>
+              <input type="text" id="gdeFilterQ" class="ctrl" placeholder="搜尋旅客、標題或單號..." oninput="ADM.loadTravelGuides()" />
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>編號與商業分級</th>
+                  <th>手冊標題與航線摘要</th>
+                  <th>專屬對象／關聯單號</th>
+                  <th>加密網址與點閱</th>
+                  <th>公開連結開關</th>
+                  <th>預覽列印與分享操作</th>
+                </tr>
+              </thead>
+              <tbody id="admGuidesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           9. 舊客簡訊喚醒 ＆ 熟客／證件到期主動推廣清單 (Module 3: Outreach)
+           ================================================================== -->
+      <section id="sec-outreach" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>舊客簡訊喚醒 ＆ 熟客／證件到期主動推廣系統</h2>
+            <p>盤點既有客戶資產分眾聯繫：已綁定 LINE 熟客採零成本一對一溫暖提醒與季節問候；未綁定 LINE 之歷史舊客採 70 字內零網址地標信任簡訊分批喚醒。</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn" onclick="ADM.loadOutreachLists()">重新整理分眾清單</button>
+            <button type="button" class="btn btn-navy" id="btnExportOutreachSmsCsv" onclick="ADM.exportOutreachSmsCsv()">匯出三竹／互動資通簡訊 CSV（限管理員）</button>
+          </div>
+        </div>
+
+        <!-- 三大分眾推廣頁籤切換列 -->
+        <div class="outreach-tabs" role="tablist">
+          <button type="button" class="stage-tab-btn active" id="otBtn-listA" onclick="ADM.setOutreachTab('listA')">
+            <div class="stage-tab-title"><span>清單 A：護照半年內到期熟客</span><span id="otCntA">0</span></div>
+            <div class="stage-tab-sub">已加 LINE 免費一對一提醒・贈護照套＋邀評論</div>
+          </button>
+          <button type="button" class="stage-tab-btn" id="otBtn-listB" onclick="ADM.setOutreachTab('listB')">
+            <div class="stage-tab-title"><span>清單 B：已加 LINE 歷史參團／機票熟客</span><span id="otCntB">0</span></div>
+            <div class="stage-tab-sub">依客群分類與飲食備註產生季節問候推銷語</div>
+          </button>
+          <button type="button" class="stage-tab-btn" id="otBtn-listC" onclick="ADM.setOutreachTab('listC')">
+            <div class="stage-tab-title"><span>清單 C：未綁定 LINE 歷史舊客喚醒</span><span id="otCntC">0</span></div>
+            <div class="stage-tab-sub">line_bound = 0・70字內零網址防詐簡訊分批喚醒</div>
+          </button>
+        </div>
+
+        <!-- 清單 A：護照半年內即將到期／已過期熟客 -->
+        <div id="pane-outreach-listA" class="stage-pane active">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【清單 A：護照效期不足 180 天或已過期熟客（已加 LINE 免費提醒）】</strong>
+              <span>自動篩選護照剩餘效期少於半年或已過期之 LINE 熟客；一鍵複製溫暖提醒文字（內含走來公正路 353 號一樓門市換發、取件贈送厚款透明護照保護套、以及順口邀請 Google 地圖評論話術）。</span>
+            </div>
+          </div>
+          <div class="card-box">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>熟客姓名與單位</th>
+                    <th>電話與官方 LINE 名稱</th>
+                    <th>護照到期日與狀態</th>
+                    <th>溫暖平實一對一 LINE 提醒話術（含贈護照套＋邀評論）</th>
+                    <th>聯繫與轉單操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admOutreachBodyA"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 清單 B：已加 LINE 之歷史參團與連年機票熟客 -->
+        <div id="pane-outreach-listB" class="stage-pane">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【清單 B：已加 LINE 之歷史參團與連年機票熟客（季節一對一問候推銷）】</strong>
+              <span>依客戶分類（公會社團窗口、孝親小包團子女、在地長輩直客、教職員與連年機票客）及長輩飲食行動備註，自動組合個人化問候與當季推薦語，避免群發罐頭廣告感。</span>
+            </div>
+          </div>
+          <div class="card-box">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>熟客姓名與分類</th>
+                    <th>標籤與飲食行動照護備註</th>
+                    <th class="num">累積消費金額</th>
+                    <th>個人化季節一對一 LINE 問候推薦語</th>
+                    <th>複製發送</th>
+                  </tr>
+                </thead>
+                <tbody id="admOutreachBodyB"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 清單 C：有手機號碼但尚未綁定 LINE 之歷史舊客 (line_bound = 0) -->
+        <div id="pane-outreach-listC" class="stage-pane">
+          <div class="stage-guide-banner">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">【清單 C：有手機號碼但尚未綁定 LINE 之歷史舊客（防詐簡訊分批喚醒）】</strong>
+              <span>預設採用「零網址地標信任簡訊」（嚴格控制在 70 字內單封計費，寫明「羅東高中正對面富元旅行社（03-9616980）」與搜尋官方 LINE <code>@rcl4844i</code> 或順路來店領免費護照保護套，不帶陌生連結 100% 不被電信商防詐攔截）。舊客回電或加 LINE 後，OP 可一鍵點選「標記已加 LINE」移入熟客池。</span>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <div class="filter-bar">
+              <div class="action-row">
+                <button type="button" class="btn btn-sm btn-navy" id="btnSmsTplNoUrl" onclick="ADM.setOutreachSmsTemplate('no_url')">① 預設推薦：零網址地標信任簡訊（70字內單封計費・100%防攔截）</button>
+                <button type="button" class="btn btn-sm" id="btnSmsTplUrl" onclick="ADM.setOutreachSmsTemplate('whitelisted_url')">② 正式網域白名單認證版簡訊（三竹／互動資通企業統編登錄後適用）</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-terra" id="btnExportOutreachSmsCsv2" onclick="ADM.exportOutreachSmsCsv()">匯出三竹／互動資通標準簡訊發送 CSV（限管理員）</button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>歷史舊客姓名與背景</th>
+                    <th>發送手機號碼</th>
+                    <th class="num">歷史消費</th>
+                    <th>台灣實務防詐簡訊內容與字數檢核</th>
+                    <th>複製與移入熟客池操作</th>
+                  </tr>
+                </thead>
+                <tbody id="admOutreachBodyC"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           10. V4.5 完團本機 AI 自動篩片相簿與客製動態回憶短片管理 (tour_albums)
+           ================================================================== -->
+      <section id="sec-albums" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>完團本機智慧篩片相簿與客製動態回憶短片（邊際雲端成本 NT$ 0 元）</h2>
+            <p>採用本機 OpenCV／Pillow 視覺引擎執行清晰度評分（自動剔除模糊手震照）與 EXIF 時間景點歸類，並連動電子契約「肖像公開授權」狀態，同時產出全團精華與各組家庭專屬動態配樂短片。</p>
+          </div>
+        </div>
+
+        <div class="f-grid" style="margin-bottom:1.1rem;">
+          <!-- 建立新完團回憶相簿 -->
+          <div class="card-box" style="border-top:3px solid var(--ad-navy); margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+              <strong style="color:var(--ad-navy-dark);">步驟一：依出團梯次建立專屬回憶相簿（高熵隨機通行碼）</strong>
+              <span class="status-text s-green"><span class="s-dot"></span>每團製作邊際成本 NT$ 0</span>
+            </div>
+            <form onsubmit="ADM.submitCreateAlbum(event)" style="display:flex; flex-direction:column; gap:0.65rem;">
+              <div class="f-grid">
+                <div class="f-field">
+                  <label>關聯開團梯次（自動同步團員分組與肖像授權狀態）</label>
+                  <select id="albTourSelect" class="ctrl" onchange="ADM.onAlbTourChange()"></select>
+                </div>
+                <div class="f-field">
+                  <label>隨團導遊／領隊姓名</label>
+                  <input type="text" id="albGuideName" class="ctrl" placeholder="如：陳導遊（日本線資深領隊）" />
+                </div>
+              </div>
+              <div class="f-field">
+                <label>回憶相簿與動態短片標題 *</label>
+                <input type="text" id="albTitleInput" class="ctrl" placeholder="例如：九州熊本阿蘇由布院完團專屬回憶相簿與動態短片" required />
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                <label style="font-size:0.82rem; color:var(--ad-muted);"><input type="checkbox" id="albSeedSample" checked /> 自動載入 4 張日本實景示範照並執行清晰度評分</label>
+                <button type="submit" class="btn btn-navy">建立完團回憶相簿與個人分組</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 批次上傳照片或掃描本機資料夾 -->
+          <div class="card-box" style="border-top:3px solid var(--ad-terra); margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.55rem;">
+              <strong style="color:var(--ad-navy-dark);">步驟二：網頁批次上傳照片 或 輸入導遊電腦資料夾路徑一鍵篩片</strong>
+              <span class="status-text s-amber"><span class="s-dot"></span>自動濾除模糊照・檢核肖像權</span>
+            </div>
+            <div class="f-grid" style="margin-bottom:0.65rem;">
+              <div class="f-field">
+                <label>目標相簿</label>
+                <select id="albUploadTargetSelect" class="ctrl" onchange="ADM.selectAlbumForDetail(this.value)"></select>
+              </div>
+              <div class="f-field">
+                <label>指定歸屬團員分組（或選自動依時間／人臉分組）</label>
+                <select id="albUploadGroupKey" class="ctrl">
+                  <option value="AUTO">自動偵測分組（依 EXIF 與人臉特徵）</option>
+                  <option value="SCENERY">純風景美食與溫泉空景（無團員入鏡・可轉發社群）</option>
+                  <option value="GRP_1">第一組貴賓專屬</option>
+                  <option value="GRP_2">第二組貴賓專屬</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap; padding-bottom:0.65rem; border-bottom:1px dashed var(--ad-line); margin-bottom:0.65rem;">
+              <input type="file" id="albBatchFiles" accept="image/*" multiple class="ctrl" style="flex:1;" />
+              <button type="button" class="btn btn-terra" onclick="ADM.uploadBatchAlbumPhotos()">批次上傳並執行 AI 篩片</button>
+            </div>
+            <form onsubmit="ADM.scanLocalAlbumFolder(event)" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <input type="text" id="albLocalFolderInput" class="ctrl" style="flex:1;" placeholder="輸入本機照片資料夾路徑（如 C:\Users\...\static\images\tours）" required />
+              <button type="submit" class="btn btn-navy">掃描本機資料夾匯入</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 相簿總表 -->
+        <div class="card-box">
+          <div class="filter-bar">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">已建立之完團回憶相簿與動態短片劇場清單 (tour_albums)</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">點擊任一相簿可檢視下方本機 AI 清晰度評分明細與肖像公開授權鎖定狀態，或開啟客戶端回憶劇場播放 Ken Burns 配樂短片。</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>相簿編號與團號</th>
+                  <th>相簿標題與隨團導遊</th>
+                  <th>清晰入選／模糊剔除／可發社群張數</th>
+                  <th>高熵私密網址與點閱</th>
+                  <th>公開連結開關</th>
+                  <th>開啟回憶劇場與管理</th>
+                </tr>
+              </thead>
+              <tbody id="admAlbumsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 單本相簿照片清晰度與肖像合規明細 -->
+        <div class="card-box" id="admAlbumPhotosCard">
+          <div class="filter-bar">
+            <div>
+              <strong style="color:var(--ad-navy-dark);" id="admSelectedAlbumHeading">相簿照片清晰度評分與肖像公開授權檢核明細</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">凡照片含未勾選公開授權之團員，系統自動鎖定為「僅限本團私密相簿留念・禁止轉發公開社群」；僅純風景空景或 100% 已授權照片可匯入社群草稿庫。</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>預覽縮圖</th>
+                  <th>天數與景點字幕</th>
+                  <th>歸屬分組</th>
+                  <th>本機清晰度評分</th>
+                  <th>電子契約肖像公開授權檢核</th>
+                  <th>社群素材匯入操作</th>
+                </tr>
+              </thead>
+              <tbody id="admAlbumPhotosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           11. V4 LINE 官方帳號 Webhook 雙向連動 PoC 實測沙盒 (line_poc_logs)
+           ================================================================== -->
+      <section id="sec-line-poc" class="admin-section">
+        <div class="page-head">
+          <div>
+            <h2>LINE 官方帳號 Webhook 雙向連動實測台（免填金鑰即可現場互動體驗）</h2>
+            <p>左側模擬宜蘭鄉親手機 LINE 聊天視窗（輸入手機號碼自動比對綁定客戶卡、傳訊詢問行程即時寫入社群收件匣）；右側提供後台人員一鍵發送護照領件、尾款、線上契約與隨身手冊通知。</p>
+          </div>
+          <div class="action-row">
+            <span id="lineWebhookStatusBadge" class="status-text s-green"><span class="s-dot"></span>Webhook 端點 /api/webhook/line 就緒</span>
+            <button type="button" class="btn" onclick="ADM.loadLinePocState()">重新整理對話狀態</button>
+          </div>
+        </div>
+
+        <div class="line-poc-layout">
+          <!-- 左側：模擬客戶手機 LINE 視窗 -->
+          <div>
+            <div class="line-phone-frame">
+              <div class="line-phone-screen">
+                <div class="line-phone-header">
+                  <span>富元旅行社官方帳號 (@rcl4844i)</span>
+                  <span style="font-size:0.74rem; opacity:0.85;">顧客手機視角</span>
+                </div>
+                <div class="line-phone-messages" id="linePhoneMsgBox"></div>
+                <form class="line-phone-inputbar" onsubmit="ADM.submitSimulatedLineInbound(event)">
+                  <input type="text" id="lineSimInput" class="ctrl" style="flex:1; font-size:0.84rem;" placeholder="以客人身分輸入訊息或 09xx 手機號碼..." required />
+                  <button type="submit" class="btn btn-sm btn-green">傳送</button>
+                </form>
+              </div>
+            </div>
+            <div class="card-box" style="margin-top:0.85rem; padding:0.8rem 0.95rem;">
+              <div style="font-size:0.82rem; font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.45rem;">一鍵模擬宜蘭客人傳訊情境（點選直接觸發 Webhook 處理流程）：</div>
+              <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                <button type="button" class="btn btn-sm" onclick="ADM.quickSimulateLine('0937-905-881', '簡文德（五結鄉農會）')">情境 A：客人輸入手機「0937-905-881」→ 自動綁定既有客戶卡並回覆確認</button>
+                <button type="button" class="btn btn-sm" onclick="ADM.quickSimulateLine('請問春季九州熊本阿蘇溫泉 5 日還有名額嗎？我們在五結想了解早鳥價', '簡文德（五結鄉農會）')">情境 B：客人詢問「熊本阿蘇溫泉團名額與早鳥價」→ 即時寫入後台社群收件匣</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：後台人員一鍵推播通知與正式環境金鑰說明 -->
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="card-box" style="margin-bottom:0; border-top:3px solid var(--ad-navy);">
+              <strong style="color:var(--ad-navy-dark); font-size:1rem;">後台一鍵發送官方 LINE 服務通知（即時同步左側顧客手機畫面）</strong>
+              <p style="margin:0.3rem 0 0.85rem; font-size:0.83rem; color:var(--ad-muted);">
+                選擇已建檔客戶後點擊下方任一通知按鈕，系統將自動組合個人化訊息並寫入推播紀錄；若管理員已填入正式 Channel Access Token，將同步透過 LINE Push API 發送至真實手機。
+              </p>
+              <div class="f-grid" style="margin-bottom:0.75rem;">
+                <div class="f-field">
+                  <label>選擇發送對象（客戶資料庫）</label>
+                  <select id="linePushCustSelect" class="ctrl"></select>
+                </div>
+                <div class="f-field">
+                  <label>自訂補充說明（選填，用於自訂訊息推播）</label>
+                  <input type="text" id="linePushCustomText" class="ctrl" placeholder="例如：您的星宇航空電子機票已開立完畢，請查收。" />
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.55rem;">
+                <button type="button" class="btn btn-navy" onclick="ADM.pushLineTemplate('passport_ready')">① 一鍵發送：護照辦妥領件通知（贈保護套）</button>
+                <button type="button" class="btn btn-terra" onclick="ADM.pushLineTemplate('balance_reminder')">② 一鍵發送：出團尾款與匯款帳號提醒</button>
+                <button type="button" class="btn" onclick="ADM.pushLineTemplate('contract_link')">③ 一鍵發送：線上電子旅遊契約簽署連結</button>
+                <button type="button" class="btn" onclick="ADM.pushLineTemplate('guide_link')">④ 一鍵發送：VIP 專屬互動隨身手冊連結</button>
+              </div>
+              <div style="margin-top:0.6rem; display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-sm" onclick="ADM.pushLineTemplate('custom')">發送上方自訂文字通知</button>
+              </div>
+            </div>
+
+            <div class="card-box" style="margin-bottom:0; background:#FAF8F4;">
+              <strong style="color:var(--ad-navy-dark);">正式環境串接架構說明（供導遊哥哥後續填入官方金鑰）</strong>
+              <div style="font-size:0.83rem; color:var(--ad-ink); line-height:1.65; margin-top:0.4rem;">
+                <div>1. <strong>正式 Webhook 接收網址</strong>：<code>https://&lt;富元正式網域&gt;/api/webhook/line</code>（內建 <code>X-Line-Signature</code> HMAC-SHA256 簽章驗證，偽造簽章一律回傳 HTTP 401 拒絕）。</div>
+                <div>2. <strong>金鑰設定位置</strong>：管理員可於「前台收費與標誌設定」填入 <code>LINE Channel Secret</code>，並於「社群議題看板 → 預留 API 設定匣」填入 <code>LINE Channel Access Token</code>，無須修改任何程式碼即刻切換為真實收發。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       後台彈出視窗群 (Modals)
+       ====================================================================== -->
+
+  <!-- A. 手動貼上文字自動歸類視窗（離線規則引擎 ＋ 選填 Gemini API Key） -->
+  <div class="modal-mask" id="wholesalerPasteModal">
+    <div class="modal-panel wide">
+      <div class="modal-top">
+        <h3>貼上大盤或地接行程文字 — 自動拆解 Day 1~Day N 與預估每日細項費用</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('wholesalerPasteModal')">關閉</button>
+      </div>
+      <div class="modal-content">
+        <p style="margin-top:0; font-size:0.88rem; color:var(--ad-muted);">
+          貼上可樂、雄獅、東南或日本地接社報價文字，系統將自動清除他社字樣、拆解每日早午晚餐宿，並對應估算每日「住宿費、餐食費、當地車資、門票雜支」填入行程表單（內建離線規則解析，若管理員已設定 Gemini API Key 則自動啟用語意歸類）。
+        </p>
+        <div class="f-grid" style="margin-bottom:0.8rem;">
+          <div class="f-field">
+            <label>選擇作業獲利模式</label>
+            <select id="wsModeSelect" class="ctrl">
+              <option value="自組訂房地接">自組訂房地接（自動拆解每日住宿／餐食／車資／門票明細費用）</option>
+              <option value="同業併團退佣">同業併團退佣（散客參團零流團風險，自動換算同業淨價）</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>配合上游大盤或來源（僅內部可見）</label>
+            <select id="wsSourceNote" class="ctrl">
+              <option value="富元自組">富元自組（參考路線自訂飯店地接）</option>
+              <option value="可樂旅遊">可樂旅遊（同業大盤）</option>
+              <option value="雄獅旅遊">雄獅旅遊（同業大盤）</option>
+              <option value="東南旅遊">東南旅遊（同業大盤）</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="wsRawText" class="ctrl" style="width:100%;" rows="8">關西京阪神奈宇治抹茶溫泉五日（可樂旅遊直客價 39800 元）
+第1天 桃園機場 — 關西國際空港 — 京都車站周邊自由散策｜早餐：溫暖的家｜午餐：機上精緻簡餐｜晚餐：京都相撲火鍋御膳｜住宿：京都新阪急大飯店
+第2天 嵐山渡月橋平緩漫步 — 嵯峨野竹林之道 — 金閣寺 — 宇治平等院表參道（贈抹茶茶點）｜早餐：飯店內用｜午餐：嵐山京風湯豆腐套餐｜晚餐：溫泉懷石料理｜住宿：琵琶湖大津王子溫泉大飯店
+第3天 奈良梅花鹿公園 — 東大寺無障礙參道 — 大阪城公園 — 心齋橋商圈｜早餐：飯店內用｜午餐：奈良釜飯御膳｜晚餐：黑毛和牛燒肉或海鮮鍋｜住宿：大阪日航國際飯店
+第4天 神戶北野異人館 — 摩耶山景觀纜車 — 免稅購物中心 — 神戶港灣夜景｜早餐：飯店內用｜午餐：神戶牛排鐵板燒｜晚餐：港灣總匯自助百匯｜住宿：大阪日航國際飯店
+第5天 大阪 — 關西國際空港 — 桃園國際機場｜早餐：飯店內用｜午餐：機上精緻簡餐｜晚餐：溫暖的家｜住宿：溫暖的家</textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="ADM.closeModal('wholesalerPasteModal')">取消</button>
+        <button type="button" class="btn btn-terra" onclick="ADM.parseWholesalerToForm()">自動拆解每日明細並帶入行程表單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. 行程建檔表單：「上方總費用概算 ↔ 下方展開每日對應費用」雙模式彈性同步 Modal -->
+  <div class="modal-mask" id="itineraryModal">
+    <div class="modal-panel wide">
+      <div class="modal-top">
+        <h3 id="admItnModalTitle">行程建檔與雙模式費用估算（總費用概算 ↔ 展開每日細項同步）</h3>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="top-btn" style="background:var(--ad-terra); border-color:var(--ad-terra);" onclick="ADM.openWholesalerPasteModal()">貼上文字自動拆解</button>
+          <button type="button" class="top-btn" onclick="ADM.closeModal('itineraryModal')">關閉</button>
+        </div>
+      </div>
+      <form id="admItnForm" onsubmit="ADM.saveItinerary(event)">
+        <div class="modal-content">
+          <input type="hidden" id="itnId" />
+
+          <!-- 上方主計畫區：草稿期可直接手填一個大約總金額快速存檔 -->
+          <div style="margin-bottom:0.45rem; font-weight:700; color:var(--ad-navy-dark);">一、上方主計畫與總費用區（草稿初期可直接手填「概算總成本」與「建議售價」快速存檔）</div>
+          <div class="f-grid three">
+            <div class="f-field"><label>行程代碼（留空自動編號）</label><input type="text" id="itnCode" class="ctrl" /></div>
+            <div class="f-field" style="grid-column:span 2;"><label>行程名稱 *</label><input type="text" id="itnTitle" class="ctrl" required /></div>
+
+            <div class="f-field">
+              <label>目前所屬階段</label>
+              <select id="itnStage" class="ctrl" onchange="ADM.recalcItnMargin()">
+                <option value="draft">1. 草稿區（內部備料・不公開）</option>
+                <option value="featured">2. 精選行程庫（定案範本）</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label>航線地區</label>
+              <select id="itnRegion" class="ctrl">
+                <option value="日本九州">日本九州</option>
+                <option value="日本中部">日本中部</option>
+                <option value="日本關東">日本關東</option>
+                <option value="日本北海道">日本北海道</option>
+                <option value="日本東北">日本東北</option>
+                <option value="日本北陸">日本北陸</option>
+                <option value="日本關西">日本關西</option>
+                <option value="日本東北與北海道">日本東北與北海道</option>
+                <option value="日本九州與沖繩">日本九州與沖繩</option>
+                <option value="公會考察">公會考察</option>
+                <option value="東南亞精選">東南亞精選</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label>天數 ／ 最低成團 ／ 預估人數</label>
+              <div style="display:flex; gap:0.35rem;">
+                <input type="number" id="itnDays" class="ctrl" value="5" min="1" title="天數" style="width:33%;" />
+                <input type="number" id="itnMinPax" class="ctrl" value="6" min="1" title="最低成團人數" style="width:33%;" />
+                <input type="number" id="itnEstPax" class="ctrl" value="16" min="1" title="預估人數" style="width:34%;" />
+              </div>
+            </div>
+
+            <div class="f-field">
+              <label>作業獲利模式</label>
+              <select id="itnOpMode" class="ctrl" onchange="ADM.recalcItnMargin()">
+                <option value="自組訂房地接">自組訂房地接</option>
+                <option value="同業併團退佣">同業併團退佣（參團）</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label>配合大盤／地接來源</label>
+              <input type="text" id="itnWsSource" class="ctrl" value="富元自組" />
+            </div>
+            <div class="f-field">
+              <label>產品分類與接駁</label>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input type="text" id="itnCategory" class="ctrl" value="家庭孝親小包團" style="flex:1;" />
+                <label style="font-size:0.8rem; white-space:nowrap;"><input type="checkbox" id="itnTransfer" checked /> 羅東接機</label>
+                <label style="font-size:0.8rem; white-space:nowrap;"><input type="checkbox" id="itnPublished" /> 公開官網</label>
+              </div>
+            </div>
+
+            <!-- 總費用手填概算 vs 分類總額 vs 建議售價 -->
+            <div class="f-field">
+              <label>手填概算總成本／人（草稿快速填寫）</label>
+              <input type="number" id="itnManualTotal" class="ctrl" value="33000" oninput="ADM.onManualTotalInput()" />
+            </div>
+            <div class="f-field">
+              <label>建議售價：方案 A（尊榮版）*</label>
+              <input type="number" id="itnPriceA" class="ctrl" value="42800" oninput="ADM.recalcItnMargin()" required />
+            </div>
+            <div class="f-field">
+              <label>建議售價：方案 B（精選超值版）</label>
+              <input type="number" id="itnPriceB" class="ctrl" value="38800" oninput="ADM.recalcItnMargin()" />
+            </div>
+          </div>
+
+          <!-- 雙向同步與差額對照列 -->
+          <div class="sync-compare-bar" id="itnSyncCompareBar">
+            <div id="itnSyncCompareText">
+              手填概算總成本：<strong>NT$ --</strong> ｜ 下方每日明細＋機票保險加總：<strong>NT$ --</strong> ｜ 兩者差額對照：<strong>NT$ 0</strong>
+            </div>
+            <button type="button" class="btn btn-sm btn-navy" onclick="ADM.syncDailyToTotalCost()">以每日明細加總同步至上方總費用（保留原概算對照）</button>
+          </div>
+
+          <div class="f-grid three" style="margin-bottom:0.65rem;">
+            <div class="f-field"><label>共用項目：團體／個人機票含稅</label><input type="number" id="itnFlight" class="ctrl" value="13500" oninput="ADM.recalcItnMargin()" /></div>
+            <div class="f-field"><label>共用項目：保險簽證規費</label><input type="number" id="itnIns" class="ctrl" value="800" oninput="ADM.recalcItnMargin()" /></div>
+            <div class="f-field"><label>預估後端退佣回扣／人</label><input type="number" id="itnRebate" class="ctrl" value="2200" oninput="ADM.recalcItnMargin()" /></div>
+            <div class="f-field"><label>住宿／大盤淨價小計</label><input type="number" id="itnHotel" class="ctrl" value="11000" oninput="ADM.recalcItnMargin()" /></div>
+            <div class="f-field"><label>餐食成本小計</label><input type="number" id="itnMeals" class="ctrl" value="4800" oninput="ADM.recalcItnMargin()" /></div>
+            <div class="f-field"><label>車資與門票雜支小計</label><input type="number" id="itnTransCost" class="ctrl" value="3600" oninput="ADM.recalcItnMargin()" /></div>
+            <input type="hidden" id="itnDiffB" value="-3500" />
+          </div>
+
+          <div id="itnMarginPreview" style="margin:0.55rem 0; padding:0.6rem 0.9rem; background:#EDF6F3; border:1px solid #A7D7C9; border-radius:4px; font-size:0.88rem; font-weight:700; color:#164E3E;"></div>
+
+          <div class="f-grid" style="margin-bottom:0.8rem;">
+            <div class="f-field"><label>方案 A 特色說明</label><input type="text" id="itnPlanA" class="ctrl" /></div>
+            <div class="f-field"><label>方案 B 特色說明</label><input type="text" id="itnPlanB" class="ctrl" /></div>
+            <div class="f-field full"><label>官網與推銷單重點摘要</label><input type="text" id="itnSelling" class="ctrl" /></div>
+            <div class="f-field">
+              <label>官網原價對照 (original_price)</label>
+              <input type="number" id="itnOrigPrice" class="ctrl" value="46800" />
+            </div>
+            <div class="f-field">
+              <label>早鳥／成團優惠價 (early_bird_price)</label>
+              <input type="number" id="itnEarlyPrice" class="ctrl" value="43800" />
+            </div>
+            <div class="f-field">
+              <label>官網主題篩選標籤 ＆ 適遊月份</label>
+              <div style="display:flex; gap:0.4rem;">
+                <select id="itnThemeTag" class="ctrl" style="width:52%;">
+                  <option value="溫泉慢旅">溫泉慢旅</option>
+                  <option value="孝親平緩">孝親平緩</option>
+                  <option value="家庭親子">家庭親子</option>
+                  <option value="公會考察">公會考察</option>
+                </select>
+                <input type="text" id="itnDepMonths" class="ctrl" style="width:48%;" value="3,4,5,10,11" placeholder="月份如 3,4,5" />
+              </div>
+            </div>
+            <div class="f-field">
+              <label>官網實景封面照片路徑（支援上傳替換）</label>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="text" id="itnCoverUrl" class="ctrl" style="flex:1;" placeholder="./static/images/tours/kumamoto.jpg" />
+                <label class="btn btn-sm" style="cursor:pointer; margin:0;">上傳圖片<input type="file" accept="image/*" style="display:none;" onchange="ADM.uploadItineraryCover(this)" /></label>
+              </div>
+            </div>
+            <div class="f-field"><label>團費包含項目（觀光署法規明確揭露）</label><input type="text" id="itnInclusions" class="ctrl" value="往返經濟艙團體機票含稅、表列溫泉與市區飯店住宿、行程表列餐食與門票、日本綠牌合法巴士、500萬履約責任險暨20萬意外醫療險" /></div>
+            <div class="f-field full"><label>團費不包含項目（小費、證件與個人消費揭露）</label><input type="text" id="itnExclusions" class="ctrl" value="導遊領隊司機服務費（建議每人每日新台幣 300 元）、個人新辦或換發護照規費、單人房差及純屬個人之消費" /></div>
+            <div class="f-field"><label>參考去程航班（留空自動標示 [待確認] 絕不捏造）</label><input type="text" id="itnFlightOut" class="ctrl" placeholder="如：星宇航空 JX838｜桃園 07:35 → 名古屋 11:05" /></div>
+            <div class="f-field" style="grid-column:span 2;"><label>參考回程航班（供六段式標準行程建議書 PDF 表格輸出）</label><input type="text" id="itnFlightBack" class="ctrl" placeholder="如：星宇航空 JX839｜名古屋 12:05 → 桃園 14:40" /></div>
+          </div>
+
+          <!-- 下方展開條列每日對應費用 -->
+          <div style="margin:0.8rem 0 0.5rem; padding-top:0.75rem; border-top:1px solid var(--ad-line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">二、展開條列每日行程與當日對應細項費用（Day 1 ～ Day N）</strong>
+              <span style="font-size:0.8rem; color:var(--ad-muted); margin-left:0.4rem;">逐日填寫住宿費、餐食費、當地車資、門票雜支，可隨時點上方按鈕一鍵加總同步</span>
+            </div>
+            <div style="display:flex; gap:0.4rem;">
+              <button type="button" class="btn btn-sm" onclick="ADM.toggleDailyCostExpand()" id="btnToggleDailyPanel">收合／展開每日明細</button>
+              <button type="button" class="btn btn-sm btn-navy" onclick="ADM.addDayRow()">＋ 新增一天</button>
+            </div>
+          </div>
+          <div id="admDailyRows" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('itineraryModal')">取消</button>
+          <button type="button" class="btn btn-terra" id="btnSubmitLowMarginAppr" style="display:none;" onclick="ADM.submitItineraryForApproval()">毛利低於12%：送管理員簽核</button>
+          <button type="submit" class="btn btn-navy" id="btnSaveItnDirect">儲存行程設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- B2. 從「2. 精選行程庫」一鍵建立出發梯次推進至「3. 開團招攬區」Modal -->
+  <div class="modal-mask" id="createDepModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3>推進至【3. 開團招攬區】— 建立確定出發梯次</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('createDepModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.submitCreateDeparture(event)">
+        <div class="modal-content">
+          <input type="hidden" id="cdItnId" />
+          <div class="f-grid">
+            <div class="f-field full"><label>招募梯次名稱 *</label><input type="text" id="cdTourName" class="ctrl" required /></div>
+            <div class="f-field"><label>確切出發日期 *</label><input type="date" id="cdDepDate" class="ctrl" required /></div>
+            <div class="f-field"><label>回程日期 *</label><input type="date" id="cdRetDate" class="ctrl" required /></div>
+            <div class="f-field"><label>成團門檻人數 *</label><input type="number" id="cdMinPax" class="ctrl" value="16" min="2" required /></div>
+            <div class="f-field"><label>滿團上限人數 *</label><input type="number" id="cdMaxPax" class="ctrl" value="24" min="2" required /></div>
+            <div class="f-field"><label>每人團費售價 (TWD)</label><input type="number" id="cdPrice" class="ctrl" required /></div>
+            <div class="f-field"><label>隨團領隊</label><input type="text" id="cdGuide" class="ctrl" value="陳導遊（日本線資深領隊）" required /></div>
+            <div class="f-field full">
+              <label><input type="checkbox" id="cdPublishNow" checked /> 立即上架至官網首區「近期確定開團（確定出發・招募團員中）」（毛利 ≥12% 直接放行）</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('createDepModal')">取消</button>
+          <button type="submit" class="btn btn-navy">建立出發梯次並進入開團招攬區</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- C. 富元專屬行程推銷說明書 -->
+  <div class="modal-mask" id="brochureModal">
+    <div class="modal-panel wide">
+      <div class="modal-top no-print">
+        <h3>富元旅行社專屬行程推銷說明書（隱藏內部成本與同業資訊）</h3>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="top-btn" onclick="ADM.toggleBrochureFloor()">顯示／隱藏負責人底價參考</button>
+          <button type="button" class="top-btn" style="background:var(--ad-terra); border-color:var(--ad-terra);" onclick="window.print()">列印 A4 說明書／存為 PDF</button>
+          <button type="button" class="top-btn" onclick="ADM.closeModal('brochureModal')">關閉</button>
+        </div>
+      </div>
+      <div class="modal-content" id="brochureContent"></div>
+    </div>
+  </div>
+
+  <!-- D. 線上刷卡與多元支付連結產生器 -->
+  <div class="modal-mask" id="payLinkModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3>確認機位後收款連結產生器與毛利保護分流</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('payLinkModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.generatePayLink(event)">
+        <div class="modal-content">
+          <input type="hidden" id="plOrderId" />
+          <div id="plGuardrailAlert"></div>
+          <div class="f-grid">
+            <div class="f-field full">
+              <label>選擇店內收款工具與防扣損分流方式</label>
+              <select id="plGateway" class="ctrl" onchange="ADM.updatePayLinkFeePreview()">
+                <option value="BANK_TRANSFER">銀行匯款轉帳／虛擬帳號（零刷卡手續費，最保毛利）</option>
+                <option value="CASH_STORE">羅東一樓門市現金收款（零手續費）</option>
+                <option value="OWN_CARD">刷富元自家卡／藍新線上刷卡（扣除約 2.0% 手續費成本）</option>
+                <option value="WHOLESALER_CARD">轉刷可樂／雄獅／東南上游代刷卡單（併團專用，零手續費耗損）</option>
+              </select>
+            </div>
+            <div class="f-field" id="plWholesalerWrap" style="display:none;">
+              <label>指定代刷之上游大盤</label>
+              <select id="plWholesalerName" class="ctrl">
+                <option value="可樂旅遊">可樂旅遊</option>
+                <option value="雄獅旅遊">雄獅旅遊</option>
+                <option value="東南旅遊">東南旅遊</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label>本次請款金額 (TWD)</label>
+              <input type="number" id="plAmount" class="ctrl" oninput="ADM.updatePayLinkFeePreview()" required />
+            </div>
+            <div class="f-field">
+              <label>旅行業代收轉付電子收據編號</label>
+              <input type="text" id="plReceiptNo" class="ctrl" placeholder="留空將自動編號（如 FYR-115...）" />
+            </div>
+          </div>
+          <div id="plFeeSummary" style="margin-top:0.75rem; font-size:0.86rem; color:var(--ad-navy-dark); font-weight:600;"></div>
+          <div id="plGeneratedResult" style="display:none; margin-top:0.85rem; padding:0.85rem; background:#F3EFE7; border:1px solid var(--ad-line); border-radius:4px;"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('payLinkModal')">關閉</button>
+          <button type="submit" class="btn btn-navy">產生收款連結並寫入訂單</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- E. 新增／編輯出團梯次 Modal -->
+  <div class="modal-mask" id="groupTourModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="admGtModalTitle">新增／編輯開團招攬梯次</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('groupTourModal')">關閉</button>
+      </div>
+      <form id="admGtForm" onsubmit="ADM.saveGroupTour(event)">
+        <div class="modal-content">
+          <input type="hidden" id="gtId" />
+          <div class="f-grid">
+            <div class="f-field"><label>團號（留空自動編號）</label><input type="text" id="gtCode" class="ctrl" /></div>
+            <div class="f-field">
+              <label>團體作業屬性</label>
+              <select id="gtOpMode" class="ctrl">
+                <option value="自組團體">自組團體（富元自控機位地接）</option>
+                <option value="同業併團參團">同業併團參團（賺上游退佣）</option>
+              </select>
+            </div>
+            <div class="f-field full"><label>團體名稱 *</label><input type="text" id="gtName" class="ctrl" required /></div>
+            <div class="f-field"><label>航線區域</label><input type="text" id="gtRegion" class="ctrl" value="日本九州" required /></div>
+            <div class="f-field"><label>隨團領隊</label><input type="text" id="gtGuide" class="ctrl" value="陳導遊（日本線領隊）" /></div>
+            <div class="f-field"><label>出發日期 *</label><input type="date" id="gtDep" class="ctrl" required /></div>
+            <div class="f-field"><label>回程日期 *</label><input type="date" id="gtRet" class="ctrl" required /></div>
+            <div class="f-field"><label>成團門檻人數</label><input type="number" id="gtMin" class="ctrl" value="16" /></div>
+            <div class="f-field"><label>滿團上限人數</label><input type="number" id="gtMax" class="ctrl" value="24" /></div>
+            <div class="f-field"><label>每人售價 (TWD)</label><input type="number" id="gtPrice" class="ctrl" value="43800" /></div>
+            <div class="f-field"><label>每人直接成本／同業淨價</label><input type="number" id="gtCost" class="ctrl" value="34800" /></div>
+            <div class="f-field"><label>每人預估後端退佣</label><input type="number" id="gtRebate" class="ctrl" value="2400" /></div>
+            <div class="f-field"><label><input type="checkbox" id="gtPickup" checked /> 含羅東門市專車接機</label><input type="text" id="gtPickupNote" class="ctrl" value="05:30 羅東高中正對面富元門市專車集合" /></div>
+            <div class="f-field">
+              <label><input type="checkbox" id="gtTicketDone" /> 機票開票死線（已完成打勾）</label>
+              <input type="date" id="gtTicketDl" class="ctrl" />
+            </div>
+            <div class="f-field">
+              <label><input type="checkbox" id="gtHotelDone" /> 飯店無償取消死線（已完成打勾）</label>
+              <input type="date" id="gtHotelDl" class="ctrl" />
+            </div>
+            <div class="f-field full">
+              <label><input type="checkbox" id="gtNoticeDone" /> 行前說明會資料寄發死線（出發前 7 日內未勾選自動置頂亮燈警示）</label>
+              <input type="date" id="gtNoticeDl" class="ctrl" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('groupTourModal')">取消</button>
+          <button type="submit" class="btn btn-navy">儲存出團梯次</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- F. 團員報名與繳費紀錄 Modal -->
+  <div class="modal-mask" id="groupOrderModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="admGoModalTitle">新增／編輯團員報名與繳費紀錄</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('groupOrderModal')">關閉</button>
+      </div>
+      <form id="admGoForm" onsubmit="ADM.saveGroupOrder(event)">
+        <div class="modal-content">
+          <input type="hidden" id="goId" />
+          <div class="f-grid">
+            <div class="f-field"><label>主要聯絡人 *</label><input type="text" id="goName" class="ctrl" required /></div>
+            <div class="f-field"><label>聯絡電話 *</label><input type="text" id="goPhone" class="ctrl" required /></div>
+            <div class="f-field"><label>報名人數 *</label><input type="number" id="goPax" class="ctrl" value="2" min="1" oninput="ADM.recalcGoTotal()" required /></div>
+            <div class="f-field">
+              <label>收款與開票總狀態</label>
+              <select id="goStatus" class="ctrl">
+                <option value="待收訂金">待收訂金</option>
+                <option value="訂金已收" selected>訂金已收</option>
+                <option value="尾款已結清">尾款已結清</option>
+                <option value="開票完成">開票完成</option>
+              </select>
+            </div>
+            <div class="f-field full"><label>團員姓名清單 *</label><input type="text" id="goPaxNames" class="ctrl" required /></div>
+            <div class="f-field"><label>護照效期檢核說明</label><input type="text" id="goPassport" class="ctrl" value="效期檢核正常" /></div>
+            <div class="f-field"><label>房型安排</label><input type="text" id="goRoom" class="ctrl" value="洋室雙床房" /></div>
+            <div class="f-field"><label>飲食禁忌與長輩備註</label><input type="text" id="goDiet" class="ctrl" value="無特殊禁忌" /></div>
+            <div class="f-field"><label>上車地點</label><input type="text" id="goSpot" class="ctrl" value="羅東高中對面富元門市" /></div>
+            <div class="f-field"><label>應繳總額 (TWD)</label><input type="number" id="goTotal" class="ctrl" required /></div>
+            <div class="f-field"><label>目前已收金額 (TWD)</label><input type="number" id="goPaid" class="ctrl" value="20000" required /></div>
+            <div class="f-field">
+              <label>收款方式</label>
+              <select id="goMethod" class="ctrl">
+                <option value="銀行匯款轉帳">銀行匯款轉帳</option>
+                <option value="門市現金">門市現金</option>
+                <option value="刷富元自家卡（扣約2%手續費）">刷富元自家卡（扣約2%手續費）</option>
+                <option value="轉刷可樂／雄獅／東南上游代刷卡單">轉刷可樂／雄獅／東南上游代刷卡單</option>
+              </select>
+            </div>
+            <div class="f-field"><label>代收轉付收據編號</label><input type="text" id="goReceipt" class="ctrl" placeholder="如 FYR-11512008" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('groupOrderModal')">取消</button>
+          <button type="submit" class="btn btn-navy">儲存報名與繳費紀錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- G. 門市散客代辦／機票單 Modal -->
+  <div class="modal-mask" id="retailModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3>新增門市臨櫃護照簽證代辦／機票單</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('retailModal')">關閉</button>
+      </div>
+      <form id="admRtlForm" onsubmit="ADM.saveRetailOrder(event)">
+        <div class="modal-content">
+          <div class="f-grid">
+            <div class="f-field">
+              <label>訂單類別</label>
+              <select id="rtlType" class="ctrl" onchange="ADM.syncRtlPreset()">
+                <option value="護照簽證代辦">護照簽證代辦（成人規費1,300＋服務費400）</option>
+                <option value="機票與自由行代訂">機票與自由行代訂</option>
+              </select>
+            </div>
+            <div class="f-field"><label>件數／張數</label><input type="number" id="rtlQty" class="ctrl" value="1" min="1" oninput="ADM.syncRtlPreset()" /></div>
+            <div class="f-field"><label>客戶姓名 *</label><input type="text" id="rtlName" class="ctrl" required /></div>
+            <div class="f-field"><label>聯絡電話 *</label><input type="text" id="rtlPhone" class="ctrl" required /></div>
+            <div class="f-field full"><label>品項說明 *</label><input type="text" id="rtlTitle" class="ctrl" value="成人晶片護照換發代辦 x 1 本" required /></div>
+            <div class="f-field"><label>應收總額 (TWD)</label><input type="number" id="rtlTotal" class="ctrl" value="1700" /></div>
+            <div class="f-field"><label>規費／同業成本 (TWD)</label><input type="number" id="rtlCost" class="ctrl" value="1340" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('retailModal')">取消</button>
+          <button type="submit" class="btn btn-navy">建立訂單並同步帳務</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- H. 客戶資料 Modal（護照與身分證字號寫入自動 ENCv1 加密） -->
+  <div class="modal-mask" id="customerModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="admCustModalTitle">新增／編輯客戶資料（敏感證號自動加密儲存）</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('customerModal')">關閉</button>
+      </div>
+      <form id="admCustForm" onsubmit="ADM.saveCustomer(event)">
+        <div class="modal-content">
+          <input type="hidden" id="custId" />
+          <div class="f-grid">
+            <div class="f-field"><label>客戶姓名 *</label><input type="text" id="custName" class="ctrl" required /></div>
+            <div class="f-field">
+              <label>客群分類</label>
+              <select id="custCat" class="ctrl">
+                <option value="公會社團窗口">公會社團窗口</option>
+                <option value="孝親小包團子女">孝親小包團子女</option>
+                <option value="在地長輩直客">在地長輩直客</option>
+                <option value="羅東高中教職員／門市散客">羅東高中教職員／門市散客</option>
+              </select>
+            </div>
+            <div class="f-field"><label>服務單位／職稱</label><input type="text" id="custOrg" class="ctrl" /></div>
+            <div class="f-field"><label>聯絡電話 *</label><input type="text" id="custPhone" class="ctrl" required /></div>
+            <div class="f-field"><label>身分證字號（ENCv1 加密存入 SQLite）</label><input type="text" id="custNatId" class="ctrl" placeholder="如 G123456789" /></div>
+            <div class="f-field"><label>護照號碼（ENCv1 加密存入 SQLite）</label><input type="text" id="custPassNo" class="ctrl" placeholder="如 312889001" /></div>
+            <div class="f-field"><label>護照到期日</label><input type="date" id="custPassExp" class="ctrl" /></div>
+            <div class="f-field"><label>累積消費金額 (TWD)</label><input type="number" id="custSpent" class="ctrl" value="0" /></div>
+            <div class="f-field"><label>飲食禁忌備註</label><input type="text" id="custDiet" class="ctrl" value="無特殊禁忌" /></div>
+            <div class="f-field"><label>長輩行動與房型備註</label><input type="text" id="custMob" class="ctrl" value="行動自如" /></div>
+            <div class="f-field full"><label><input type="checkbox" id="custLine" checked /> 已綁定 LINE 官方帳號</label><input type="text" id="custLineName" class="ctrl" placeholder="LINE 顯示名稱" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('customerModal')">取消</button>
+          <button type="submit" class="btn btn-navy">加密儲存客戶資料</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- I. 調整固定人事薪資基準 Modal（僅 admin） -->
+  <div class="modal-mask" id="payrollModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="payModalTitle">調整固定人事薪資／門市管銷基準</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('payrollModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.savePayrollSetting(event)">
+        <div class="modal-content">
+          <input type="hidden" id="payId" />
+          <div class="f-grid">
+            <div class="f-field"><label>月本薪 (TWD)</label><input type="number" id="payBase" class="ctrl" required /></div>
+            <div class="f-field"><label>雇主負擔勞健保與 6% 勞退 (TWD)</label><input type="number" id="payIns" class="ctrl" required /></div>
+            <div class="f-field full"><label>年終獎金／津貼／門市管銷月攤提 (TWD)</label><input type="number" id="payAllow" class="ctrl" required /></div>
+            <div class="f-field full"><label>計算基準說明</label><input type="text" id="payDesc" class="ctrl" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('payrollModal')">取消</button>
+          <button type="submit" class="btn btn-navy">儲存基準設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- J. 新增會計收支與日圓退佣 Modal -->
+  <div class="modal-mask" id="accountingModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="admAccModalTitle">登錄日常收支／退佣分錄</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('accountingModal')">關閉</button>
+      </div>
+      <form id="admAccForm" onsubmit="ADM.saveAccounting(event)">
+        <div class="modal-content">
+          <input type="hidden" id="accId" />
+          <div class="f-grid">
+            <div class="f-field"><label>入帳日期 *</label><input type="date" id="accDate" class="ctrl" required /></div>
+            <div class="f-field">
+              <label>收支屬性</label>
+              <select id="accType" class="ctrl" onchange="ADM.syncAccCats()">
+                <option value="INCOME">收入／退佣回扣／代辦費</option>
+                <option value="EXPENSE">團控直接成本支出</option>
+              </select>
+            </div>
+            <div class="f-field"><label>會計科目</label><select id="accCat" class="ctrl" onchange="ADM.onAccCatChange()"></select></div>
+            <div class="f-field"><label>歸屬／團號</label><input type="text" id="accTour" class="ctrl" value="FY-KYU-01" /></div>
+            <div class="f-field full"><label>帳務摘要說明 *</label><input type="text" id="accTitle" class="ctrl" required /></div>
+            <div class="f-field"><label>收付對象</label><input type="text" id="accParty" class="ctrl" /></div>
+            <div class="f-field">
+              <label>原幣別</label>
+              <select id="accCurr" class="ctrl" onchange="ADM.recalcAccTwd()">
+                <option value="TWD">TWD 新台幣</option>
+                <option value="JPY">JPY 日圓（依匯率自動折算台幣）</option>
+              </select>
+            </div>
+            <div class="f-field"><label id="accOrigLbl">原幣金額 *</label><input type="number" step="any" id="accOrig" class="ctrl" value="100000" oninput="ADM.recalcAccTwd()" required /></div>
+            <div class="f-field"><label>折算匯率</label><input type="number" step="0.0001" id="accRate" class="ctrl" value="1.0" oninput="ADM.recalcAccTwd()" required /></div>
+            <div class="f-field full"><label>折合新台幣入帳金額 (TWD)</label><input type="number" id="accTwd" class="ctrl" readonly style="background:#F3EFE7; font-weight:700; color:var(--ad-terra);" /></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('accountingModal')">取消</button>
+          <button type="submit" class="btn btn-navy">寫入帳務分錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- K. 低毛利破底價送簽 Modal -->
+  <div class="modal-mask" id="lowMarginModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3>送交低於 12% 毛利底線破例簽核申請</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('lowMarginModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.saveLowMarginRequest(event)">
+        <div class="modal-content">
+          <div class="f-grid">
+            <div class="f-field"><label>標的團號或行程代碼 *</label><input type="text" id="lmRef" class="ctrl" value="ITN-JP-SHK05" required /></div>
+            <div class="f-field"><label>預估綜合毛利率 (%) *</label><input type="number" step="0.1" id="lmPct" class="ctrl" value="10.1" required /></div>
+            <div class="f-field full"><label>專案名稱與客戶議價內容 *</label><input type="text" id="lmTitle" class="ctrl" required placeholder="如：冬山農會考察 30 人團要求減價 1,000 元" /></div>
+            <div class="f-field"><label>擬報每人售價 (TWD)</label><input type="number" id="lmPrice" class="ctrl" value="35800" required /></div>
+            <div class="f-field"><label>預估每人淨成本 (TWD)</label><input type="number" id="lmCost" class="ctrl" value="32200" required /></div>
+            <div class="f-field full"><label>請示破例放行理由 *</label><textarea id="lmReason" class="ctrl" rows="2" required placeholder="請說明客戶背景、後續回購潛力或替代方案..."></textarea></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('lowMarginModal')">取消</button>
+          <button type="submit" class="btn btn-terra">送出簽核單請管理員裁示</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- L. 前台常設收費項目新增／編輯 Modal（僅 admin） -->
+  <div class="modal-mask" id="serviceRateModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="svcRateModalTitle">新增／編輯前台常設收費項目</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('serviceRateModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.saveServiceRate(event)">
+        <div class="modal-content">
+          <input type="hidden" id="srId" />
+          <div class="f-grid">
+            <div class="f-field"><label>項目代碼</label><input type="text" id="srCode" class="ctrl" placeholder="留空自動編號" /></div>
+            <div class="f-field">
+              <label>服務分類</label>
+              <select id="srCat" class="ctrl">
+                <option value="證件簽證">證件簽證</option>
+                <option value="機票與自由行">機票與自由行</option>
+              </select>
+            </div>
+            <div class="f-field full"><label>對外顯示項目名稱 *</label><input type="text" id="srName" class="ctrl" required /></div>
+            <div class="f-field"><label>政府規費 (TWD)</label><input type="number" id="srGov" class="ctrl" value="1300" oninput="ADM.recalcSrTotal()" /></div>
+            <div class="f-field"><label>代辦服務費 (TWD)</label><input type="number" id="srFee" class="ctrl" value="400" oninput="ADM.recalcSrTotal()" /></div>
+            <div class="f-field"><label>對外實收總價（0代表專案報價）</label><input type="number" id="srTotal" class="ctrl" value="1700" /></div>
+            <div class="f-field"><label>內部代送成本（不公開）</label><input type="number" id="srCost" class="ctrl" value="1340" /></div>
+            <div class="f-field"><label>自訂價格文字（選填）</label><input type="text" id="srLabel" class="ctrl" placeholder="如 NT$ 1,700 或 免詢價費" /></div>
+            <div class="f-field"><label>預估工作天數</label><input type="text" id="srDays" class="ctrl" value="約 10 至 12 個工作天" /></div>
+            <div class="f-field full"><label>應備文件說明</label><input type="text" id="srDocs" class="ctrl" value="身分證正本、兩吋白底近照 2 張" /></div>
+            <div class="f-field full"><label><input type="checkbox" id="srPub" checked /> 公開顯示於前台官網常設收費表</label></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('serviceRateModal')">取消</button>
+          <button type="submit" class="btn btn-navy">儲存收費標準並同步官網</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- M. 員工個人帳號與密碼管理 Modal（僅 admin） -->
+  <div class="modal-mask" id="userAccountModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="usrModalTitle">新增／管理員工個人帳號與密碼</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('userAccountModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.saveUserAccount(event)">
+        <div class="modal-content">
+          <input type="hidden" id="usrId" />
+          <div class="f-grid">
+            <div class="f-field"><label>登入帳號 *</label><input type="text" id="usrName" class="ctrl" required /></div>
+            <div class="f-field">
+              <label>系統職能角色 *</label>
+              <select id="usrRole" class="ctrl">
+                <option value="op">op（團務行政）</option>
+                <option value="tour_guide">tour_guide（領隊導遊）</option>
+                <option value="account">account（會計出納）</option>
+                <option value="marketing">marketing（社群管理）</option>
+                <option value="admin">admin（管理員：老闆／爸爸／哥哥）</option>
+              </select>
+            </div>
+            <div class="f-field full"><label>顯示姓名與職稱 *</label><input type="text" id="usrDisplay" class="ctrl" required /></div>
+            <div class="f-field full"><label id="usrPwLabel">設定密碼（至少 8 碼，以 PBKDF2-SHA256 雜湊儲存）*</label><input type="password" id="usrPw" class="ctrl" minlength="8" placeholder="編輯時留空代表不變更密碼" /></div>
+            <div class="f-field full"><label><input type="checkbox" id="usrActive" checked /> 啟用此帳號（取消勾選將立即停用並踢出已登入連線）</label></div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('userAccountModal')">取消</button>
+          <button type="submit" class="btn btn-navy">儲存員工帳號設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- N. 社群議題詳情、三平台文案、5頁圖卡編輯與內建 PNG 匯出視窗 -->
+  <div class="modal-mask" id="socialTopicModal">
+    <div class="modal-panel xwide">
+      <div class="modal-top">
+        <h3 id="spModalTitle">新增／編輯社群議題與 5 頁品牌圖卡（內建 1080×1350 PNG 即時預覽下載）</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('socialTopicModal')">關閉</button>
+      </div>
+      <form id="admSpForm" onsubmit="ADM.saveSocialPost(event)">
+        <div class="modal-content">
+          <input type="hidden" id="admSpId" />
+
+          <!-- 快速從既有行程／開團／門市證件帶入初稿 -->
+          <div style="background:#FAF8F4; border:1px solid var(--ad-line); border-radius:4px; padding:0.75rem 0.95rem; margin-bottom:0.9rem;">
+            <div style="font-size:0.84rem; font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.45rem;">快速帶入資料庫行程或門市服務產生三平台文案與 5 頁圖卡初稿（選填）：</div>
+            <div class="f-grid three">
+              <div class="f-field">
+                <label>推廣資料來源</label>
+                <select id="admGenSrcType" class="ctrl" onchange="ADM.populateGenTargets()">
+                  <option value="group_tour">近期確定開團梯次（自動帶入目前收訂人數）</option>
+                  <option value="itinerary">精選行程庫（含自組與大盤併團）</option>
+                  <option value="passport_store">羅東高中正對面門市護照與機票代辦</option>
+                </select>
+              </div>
+              <div class="f-field">
+                <label>指定行程或梯次</label>
+                <select id="admGenTarget" class="ctrl"></select>
+              </div>
+              <div class="f-field">
+                <label>固定欄目與自動擬稿</label>
+                <div style="display:flex; gap:0.4rem;">
+                  <select id="admGenSlot" class="ctrl" style="flex:1;">
+                    <option value="週一固定欄目">週一：家庭小包團與長輩細節</option>
+                    <option value="週三固定欄目">週三：宜蘭出國護照與交通指南</option>
+                    <option value="週五固定欄目" selected>週五：真實出團人數進度更新</option>
+                    <option value="週日固定欄目">週日：選團拆解與季節問候</option>
+                  </select>
+                  <button type="button" class="btn btn-terra" onclick="ADM.generateCleanCopy()">產生初稿與5頁圖卡</button>
+                </div>
+              </div>
+              <div class="f-field full">
+                <label>補充隨團現場實況或本週重點（選填，將自然寫入文案與圖卡）</label>
+                <input type="text" id="admGenHighlight" class="ctrl" placeholder="例如：哥哥剛從東北回傳奧入瀨平緩木棧道與近電梯洋室雙床房 5 秒實拍" />
+              </div>
+            </div>
+          </div>
+
+          <div class="brand-studio-grid">
+            <!-- 左側：議題欄位、三平台文案與 5 頁圖卡結構編輯 -->
+            <div>
+              <div class="f-grid three" style="margin-bottom:0.75rem;">
+                <div class="f-field">
+                  <label>雙軸內容分類 *</label>
+                  <select id="admSpAxis" class="ctrl" onchange="ADM.refreshModalBrandCard()">
+                    <option value="宜蘭出國實用剛需">宜蘭出國實用剛需（50%）</option>
+                    <option value="日本秘境與微包團招牌">日本秘境與微包團招牌（50%）</option>
+                  </select>
+                </div>
+                <div class="f-field">
+                  <label>提案來源 *</label>
+                  <input type="text" id="admSpProposer" class="ctrl" placeholder="如：哥哥現場觀察、OP 櫃檯常問" required />
+                </div>
+                <div class="f-field">
+                  <label>預計排程／發佈時間 *</label>
+                  <input type="text" id="admSpDate" class="ctrl" required />
+                </div>
+                <div class="f-field">
+                  <label>發佈平台</label>
+                  <select id="admSpPlat" class="ctrl">
+                    <option value="IG + FB + LINE">IG + FB + LINE 同步</option>
+                    <option value="IG 短影音 + FB">IG 短影音 + FB</option>
+                    <option value="FB + LINE 雙平台">FB + LINE 雙平台</option>
+                    <option value="LINE 官方帳號">LINE 官方帳號</option>
+                  </select>
+                </div>
+                <div class="f-field">
+                  <label>關聯行程或服務代碼</label>
+                  <input type="text" id="admSpRef" class="ctrl" placeholder="如 ITN-JP-THK05 或 門市證件票務" />
+                </div>
+                <div class="f-field">
+                  <label>作業階段狀態</label>
+                  <select id="admSpApprStatus" class="ctrl"></select>
+                </div>
+                <div class="f-field full">
+                  <label>議題主標題 *</label>
+                  <input type="text" id="admSpTitle" class="ctrl" oninput="ADM.refreshModalBrandCard()" required />
+                </div>
+                <div class="f-field full">
+                  <label>議題協作筆記與現場素材備註（記錄討論想法、哥哥 5 秒直式短片畫面重點或照片說明）</label>
+                  <textarea id="admSpIdeaNotes" class="ctrl" rows="2" placeholder="記錄需要補拍的門市櫃檯或帶團房間畫面..."></textarea>
+                </div>
+              </div>
+
+              <!-- 5 頁滑動知識／行程圖卡文字結構 -->
+              <div style="margin:0.75rem 0 0.45rem; font-weight:700; color:var(--ad-navy-dark); display:flex; justify-content:space-between; align-items:center;">
+                <span>五頁知識／行程圖卡文字結構（點選頁碼切換編輯並同步右側畫布）</span>
+              </div>
+              <div class="slide-tabs-row" id="modalSlideTabs" style="margin-bottom:0.55rem;">
+                <button type="button" class="slide-tab-btn active" onclick="ADM.setModalSlideIdx(0)">01/05 封面</button>
+                <button type="button" class="slide-tab-btn" onclick="ADM.setModalSlideIdx(1)">02/05</button>
+                <button type="button" class="slide-tab-btn" onclick="ADM.setModalSlideIdx(2)">03/05</button>
+                <button type="button" class="slide-tab-btn" onclick="ADM.setModalSlideIdx(3)">04/05</button>
+                <button type="button" class="slide-tab-btn" onclick="ADM.setModalSlideIdx(4)">05/05 尾頁</button>
+              </div>
+              <div id="modalSlidesInputsWrap" style="margin-bottom:0.8rem;"></div>
+
+              <div class="f-grid">
+                <div class="f-field"><label>IG 貼文與短片腳本（乾淨引導官網或官方 LINE）</label><textarea id="admSpIg" class="ctrl" rows="4"></textarea></div>
+                <div class="f-field"><label>FB 宜蘭在地長文</label><textarea id="admSpFb" class="ctrl" rows="4"></textarea></div>
+                <div class="f-field"><label>LINE 長輩清晰推播文字</label><textarea id="admSpLine" class="ctrl" rows="3" oninput="ADM.refreshModalBrandCard()"></textarea></div>
+                <div class="f-field"><label>平面或隨團拍攝畫面備註</label><textarea id="admSpVisual" class="ctrl" rows="3"></textarea></div>
+              </div>
+            </div>
+
+            <!-- 右側：議題詳情視窗內建 Canvas 1080×1350 即時預覽與一鍵下載 PNG -->
+            <div class="canvas-preview-frame">
+              <div style="display:flex; gap:0.35rem; width:100%; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-navy" id="btnModalModeCarousel" onclick="ADM.setModalCardMode('carousel')">模式 A：5頁知識卡</button>
+                <button type="button" class="btn btn-sm" id="btnModalModeLine" onclick="ADM.setModalCardMode('line_senior')">模式 B：LINE 大字轉傳卡</button>
+              </div>
+              <canvas id="modalBrandCardCanvas" width="1080" height="1350" class="brand-canvas-el"></canvas>
+              <div style="display:flex; flex-direction:column; gap:0.4rem; width:100%;">
+                <button type="button" class="btn btn-sm btn-navy" style="width:100%;" onclick="ADM.downloadCurrentBrandCard('modal')">下載目前預覽 PNG (1080×1350)</button>
+                <button type="button" class="btn btn-sm btn-terra" id="btnModalDownloadAll5" style="width:100%;" onclick="ADM.downloadAllFiveSlides('modal')">一次下載全部 5 張 PNG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('socialTopicModal')">取消</button>
+          <button type="submit" class="btn btn-navy" id="btnSaveSpSubmit">儲存社群議題與圖卡內容</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- O. 發佈滿 7 天成效數據回填與宜蘭小額助推贏家標記 Modal -->
+  <div class="modal-mask" id="spMetricsModal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3 id="spMetricsModalTitle">回填發佈滿 7 天成效數據與小額助推標記</h3>
+        <button type="button" class="top-btn" onclick="ADM.closeModal('spMetricsModal')">關閉</button>
+      </div>
+      <form onsubmit="ADM.submitSocialMetrics(event)">
+        <div class="modal-content">
+          <input type="hidden" id="spmPostId" />
+          <p style="margin-top:0; font-size:0.86rem; color:var(--ad-muted);">
+            貼文發佈滿 7 天後，請填入 Meta Business Suite 與 LINE 後台實際數據；若自然觸及與 IG 收藏表現優異，可勾選標記為本月「宜蘭縣 30–65 歲小額 3,000–6,000 元精準助推贏家貼文」。
+          </p>
+          <div class="f-grid">
+            <div class="f-field"><label>IG 觸及人數 (Reach)</label><input type="number" id="spmIgReach" class="ctrl" min="0" value="0" required /></div>
+            <div class="f-field"><label>IG 收藏次數 (Saves・關鍵指標)</label><input type="number" id="spmIgSaves" class="ctrl" min="0" value="0" required /></div>
+            <div class="f-field"><label>FB 觸及人數 (Reach)</label><input type="number" id="spmFbReach" class="ctrl" min="0" value="0" required /></div>
+            <div class="f-field"><label>FB 互動次數（讚／分享／點擊）</label><input type="number" id="spmFbEng" class="ctrl" min="0" value="0" required /></div>
+            <div class="f-field full"><label>官方 LINE 連結點擊／洽詢次數</label><input type="number" id="spmLineClicks" class="ctrl" min="0" value="0" required /></div>
+            <div class="f-field full" style="background:#FDF4EE; border:1px solid #E6B89C; padding:0.65rem 0.8rem; border-radius:4px;">
+              <label style="color:#7C2D12; cursor:pointer;">
+                <input type="checkbox" id="spmBoostWinner" />
+                選為每月小額 3,000–6,000 元「宜蘭縣 30–65 歲精準助推贏家貼文」
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="ADM.closeModal('spMetricsModal')">取消</button>
+          <button type="submit" class="btn btn-navy">儲存 7 日成效數據</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- P. V4 標準逐人分房表（Rooming List）＋ 護照英文大寫與回程日半年效期自動檢核 Modal -->
+  <div class="modal-mask" id="roomingModal">
+    <div class="modal-panel xwide">
+      <div class="modal-top no-print">
+        <h3 id="rmModalTitle">標準逐人分房表（Rooming List）與護照回程效期檢核</h3>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="top-btn" onclick="ADM.exportAirlineCsv()">匯出航空開票英文名單 CSV</button>
+          <button type="button" class="top-btn" onclick="ADM.exportRoomingCsv()">匯出日本飯店入住分房表 CSV</button>
+          <button type="button" class="top-btn" style="background:var(--ad-terra); border-color:var(--ad-terra);" onclick="window.print()">列印分房表</button>
+          <button type="button" class="top-btn" onclick="ADM.closeModal('roomingModal')">關閉</button>
+        </div>
+      </div>
+      <div class="modal-content">
+        <div id="rmSummaryBar" style="padding:0.65rem 0.9rem; background:#FAF8F4; border:1px solid var(--ad-line); border-radius:4px; margin-bottom:0.85rem; font-size:0.86rem;"></div>
+
+        <!-- 新增／編輯單一團員護照與分房表單 -->
+        <form class="no-print" onsubmit="ADM.saveRoomingPassenger(event)" style="background:#FFFDF9; border:1px solid var(--ad-line); border-radius:4px; padding:0.8rem 0.95rem; margin-bottom:0.9rem;">
+          <input type="hidden" id="rmPaxId" />
+          <div style="font-size:0.84rem; font-weight:700; color:var(--ad-navy-dark); margin-bottom:0.5rem;" id="rmFormHeading">新增／更新團員護照英文拼音與房號分配（英文姓氏與名字自動轉大寫，護照號碼以 ENCv1 加密儲存）</div>
+          <div class="f-grid three">
+            <div class="f-field"><label>中文姓名 *</label><input type="text" id="rmCname" class="ctrl" required placeholder="如：林正雄" /></div>
+            <div class="f-field"><label>護照英文姓 LAST NAME *</label><input type="text" id="rmLname" class="ctrl" style="text-transform:uppercase;" required placeholder="如：LIN" /></div>
+            <div class="f-field"><label>護照英文名 FIRST NAME *</label><input type="text" id="rmFname" class="ctrl" style="text-transform:uppercase;" required placeholder="如：CHENG-HSIUNG" /></div>
+            <div class="f-field">
+              <label>性別 ／ 出生日期</label>
+              <div style="display:flex; gap:0.4rem;">
+                <select id="rmGender" class="ctrl" style="width:36%;">
+                  <option value="M">M 男</option>
+                  <option value="F">F 女</option>
+                </select>
+                <input type="date" id="rmDob" class="ctrl" style="width:64%;" />
+              </div>
+            </div>
+            <div class="f-field"><label>護照號碼（ENCv1 加密）</label><input type="text" id="rmPpNo" class="ctrl" placeholder="如：312889001" /></div>
+            <div class="f-field"><label>護照效期截止日（自動檢核距回程 ≥180天）</label><input type="date" id="rmPpExp" class="ctrl" /></div>
+            <div class="f-field"><label>分房代號 (Room Code)</label><input type="text" id="rmRoomCode" class="ctrl" value="Room 01" placeholder="如：Room 01" /></div>
+            <div class="f-field">
+              <label>日本飯店房型</label>
+              <select id="rmRoomType" class="ctrl">
+                <option value="洋室雙床房 (Twin)">洋室雙床房 (Twin)</option>
+                <option value="和洋室雙床房">和洋室雙床房</option>
+                <option value="洋室單人房 (Single)">洋室單人房 (Single)</option>
+                <option value="三人房 (Triple)">三人房 (Triple)</option>
+              </select>
+            </div>
+            <div class="f-field"><label>飲食禁忌與長輩備註</label><input type="text" id="rmDiet" class="ctrl" value="無特殊禁忌" /></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.65rem; flex-wrap:wrap; gap:0.5rem;">
+            <label style="font-size:0.82rem; color:var(--ad-muted);"><input type="checkbox" id="rmPhotoConsent" /> 旅客已於電子契約勾選同意活動側拍公開分享（預設不勾選）</label>
+            <div style="display:flex; gap:0.45rem;">
+              <button type="button" class="btn btn-sm" onclick="ADM.resetRoomingForm()">清空重填</button>
+              <button type="submit" class="btn btn-sm btn-navy">儲存團員分房與護照資料</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>房號與房型</th>
+                <th>中文姓名與性別</th>
+                <th>航空開票大寫英文姓名</th>
+                <th>出生日期 ／ 護照號碼</th>
+                <th>護照效期與回程 6 個月檢核</th>
+                <th>飲食照護備註</th>
+                <th>肖像公開授權</th>
+                <th class="no-print">操作</th>
+              </tr>
+            </thead>
+            <tbody id="rmPassengersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q. V4 單團預決算結團損益單 Modal（預估成本 vs 實收團費與日圓退佣差額・一鍵結團鎖帳） -->
+  <div class="modal-mask" id="settlementModal">
+    <div class="modal-panel wide">
+      <div class="modal-top no-print">
+        <h3 id="stModalTitle">單團預決算結團損益單（預算 vs 實際收支對照）</h3>
+        <div style="display:flex; gap:0.45rem;">
+          <button type="button" class="top-btn" style="background:var(--ad-terra); border-color:var(--ad-terra);" onclick="window.print()">列印 A4 結團損益單</button>
+          <button type="button" class="top-btn" onclick="ADM.closeModal('settlementModal')">關閉</button>
+        </div>
+      </div>
+      <div class="modal-content" id="settlementModalBody"></div>
+    </div>
+  </div>
+
+  <div class="notice-stack" id="noticeStack"></div>
+  <script src="./static/admin.js"></script>
+  <script src="./static/social_kit_v2.js"></script>
+</body>
+</html>

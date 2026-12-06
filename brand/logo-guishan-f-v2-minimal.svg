@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220" role="img" aria-labelledby="gf-v2-title gf-v2-desc">
+  <title id="gf-v2-title">富元旅遊 Fu Yuan Travel — 龜山島 × F 現代極簡負空間橫式標誌</title>
+  <desc id="gf-v2-desc">俐落建築感幾何線條與負空間結合字母 F 與龜山島山稜輪廓，專為官方網站導覽列與門市金屬立體字招牌設計。</desc>
+
+  <!-- Architectural Monogram Tile -->
+  <rect x="24" y="22" width="172" height="172" rx="24" fill="#0F3554"/>
+  <rect x="31" y="29" width="158" height="158" rx="18" fill="none" stroke="#C88A36" stroke-width="1.3" stroke-opacity="0.6"/>
+
+  <!-- Negative-Space Architectural "F" Pillar & Sky Bar -->
+  <path d="M 60 54
+           L 164 54
+           C 164 66, 155 74, 140 74
+           L 84 74
+           L 84 168
+           L 60 168 Z"
+        fill="#FAF7F2"/>
+
+  <!-- Geometric Dawn Sun -->
+  <circle cx="155" cy="94" r="8.5" fill="#ECC078"/>
+
+  <!-- F Middle Crossbar = Sculptural Minimalist Guishan Island Silhouette -->
+  <path d="M 84 130
+           L 93 130
+           C 104 114, 116 99, 129 99
+           C 140 99, 148 111, 155 119
+           L 167 108
+           C 171 105, 175 106, 176 111
+           L 178 122
+           C 179 127, 175 130, 170 130
+           L 84 130 Z"
+        fill="#ECC078"/>
+
+  <!-- Crisp Minimalist Horizon Wave Lines -->
+  <rect x="93" y="139" width="78" height="4" rx="2" fill="#5BA4DA"/>
+  <rect x="93" y="150" width="48" height="3" rx="1.5" fill="#FAF7F2" fill-opacity="0.5"/>
+
+  <!-- Horizontal Brand Wordmark Lockup -->
+  <text x="228" y="106"
+        font-family="'Noto Serif TC SemiBold', 'Noto Serif TC', 'Source Han Serif TC', serif"
+        font-size="54"
+        font-weight="700"
+        letter-spacing="12"
+        fill="#0F3554">富元旅遊</text>
+
+  <line x1="230" y1="128" x2="644" y2="128" stroke="#DCD3C6" stroke-width="1.2"/>
+  <line x1="230" y1="128" x2="338" y2="128" stroke="#C88A36" stroke-width="2.2"/>
+
+  <text x="230" y="156"
+        font-family="'Plus Jakarta Sans', 'Noto Sans TC', sans-serif"
+        font-size="15.5"
+        font-weight="800"
+        letter-spacing="4.8"
+        fill="#0F3554">FU YUAN TRAVEL</text>
+
+  <text x="230" y="182"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="13.5"
+        font-weight="500"
+        letter-spacing="2.2"
+        fill="#465461">SINCE 1998 · 宜蘭羅東 · 交觀甲第 5968 號</text>
+</svg>

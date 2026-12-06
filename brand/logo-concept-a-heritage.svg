@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="title-a desc-a">
+  <title id="title-a">富元旅遊 Fu Yuan Travel — 提案 A：傳承煥新款（龜山島海浪飛鳥徽章）</title>
+  <desc id="desc-a">將 1998 原版 FY 書法流線進化為現代龜山島、晨曦金日、太平洋海浪與飛鳥幾何拱門徽章，保留 Since 1998 羅東老字號信賴感。</desc>
+  <defs>
+    <linearGradient id="oceanGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A253C"/>
+      <stop offset="55%" stop-color="#0F3554"/>
+      <stop offset="100%" stop-color="#1D5684"/>
+    </linearGradient>
+    <linearGradient id="goldGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0C782"/>
+      <stop offset="50%" stop-color="#C88A36"/>
+      <stop offset="100%" stop-color="#A66D21"/>
+    </linearGradient>
+    <linearGradient id="islandGradA" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2E82C4"/>
+      <stop offset="100%" stop-color="#134266"/>
+    </linearGradient>
+    <clipPath id="crestClipA">
+      <path d="M 240 34 C 312 34, 356 78, 356 146 L 356 210 C 356 260, 306 292, 240 308 C 174 292, 124 260, 124 210 L 124 146 C 124 78, 168 34, 240 34 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Crest Halo -->
+  <path d="M 240 26 C 317 26, 364 73, 364 146 L 364 211 C 364 266, 311 300, 240 316 C 169 300, 116 266, 116 211 L 116 146 C 116 73, 163 26, 240 26 Z"
+        fill="#FAF7F2" stroke="url(#goldGradA)" stroke-width="3"/>
+
+  <!-- Main Ocean Crest Body -->
+  <g clip-path="url(#crestClipA)">
+    <rect x="116" y="26" width="248" height="292" fill="url(#oceanGradA)"/>
+
+    <!-- Subtle Global Latitude / Horizon Rings (1998 GDS Pioneer Tribute) -->
+    <circle cx="240" cy="188" r="108" fill="none" stroke="#FAF7F2" stroke-width="1" stroke-opacity="0.12"/>
+    <circle cx="240" cy="188" r="76" fill="none" stroke="#FAF7F2" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.18"/>
+
+    <!-- Guishan Dawn Sun (Cleanly rising in upper-right sky, echoing 1998 brush dot) -->
+    <circle cx="298" cy="95" r="29" fill="#E5AC5A" fill-opacity="0.18"/>
+    <circle cx="298" cy="95" r="19" fill="url(#goldGradA)"/>
+
+    <!-- Guishan Island (龜山島) Iconic Silhouette on Pacific Horizon -->
+    <path d="M 120 222
+             L 152 222
+             C 168 222, 184 186, 214 183
+             C 236 181, 252 194, 267 200
+             C 278 204, 288 190, 299 191
+             C 311 192, 318 208, 328 222
+             L 362 222 L 362 254 L 120 254 Z"
+          fill="url(#islandGradA)"/>
+    <path d="M 164 215 C 180 192, 200 184, 216 184 C 235 184, 250 195, 265 200"
+          fill="none" stroke="#85C7F2" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- Evolved 1998 "F" Soaring Wing Stroke (Sweeping Seabird & Ribbon) -->
+    <path d="M 148 134
+             C 146 106, 178 88, 222 96
+             C 254 102, 278 124, 316 120
+             C 326 119, 333 114, 337 108
+             C 337 125, 319 140, 291 141
+             C 262 142, 244 131, 230 143
+             C 218 153, 224 172, 242 187
+             C 212 175, 201 153, 210 133
+             C 188 126, 163 130, 156 146
+             C 152 155, 163 163, 180 161
+             C 161 170, 149 156, 148 134 Z"
+          fill="#FAF7F2"/>
+
+    <!-- Secondary Gliding Wing ("F" Crossbar Accent in Dawn Gold) -->
+    <path d="M 236 156
+             C 254 147, 276 148, 296 157
+             C 278 156, 261 159, 248 170
+             C 241 165, 237 161, 236 156 Z"
+          fill="#ECC078"/>
+
+    <!-- Evolved 1998 "Y" Flowing Pacific Ocean Waves -->
+    <path d="M 118 234
+             C 148 216, 184 216, 218 232
+             C 252 248, 292 248, 362 216
+             L 362 245
+             C 298 271, 252 269, 214 252
+             C 182 238, 148 239, 118 257 Z"
+          fill="#FAF7F2"/>
+
+    <path d="M 118 267
+             C 156 251, 196 255, 236 269
+             C 274 282, 314 277, 362 255
+             L 362 314 L 118 314 Z"
+          fill="#2B7BB9" fill-opacity="0.5"/>
+
+    <path d="M 144 279
+             C 184 266, 220 272, 254 284
+             C 286 295, 318 290, 350 274"
+          fill="none" stroke="#FAF7F2" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Inner Golden Arch Trim -->
+  <path d="M 240 40 C 308 40, 350 82, 350 146 L 350 209 C 350 255, 302 286, 240 301 C 178 286, 130 255, 130 209 L 130 146 C 130 82, 172 40, 240 40 Z"
+        fill="none" stroke="#ECC078" stroke-width="1.6" stroke-opacity="0.85"/>
+
+  <!-- Brand Logotype (Clean Positive Lockup) -->
+  <text class="fy-wordmark" x="245" y="374"
+        text-anchor="middle"
+        font-family="'Noto Serif TC SemiBold', 'Noto Serif TC', 'Source Han Serif TC', 'PMingLiU', serif"
+        font-size="52"
+        font-weight="700"
+        letter-spacing="10"
+        fill="#0F3554">富元旅遊</text>
+
+  <!-- English Lockup with Flanking Dawn Gold Lines -->
+  <line x1="88" y1="406" x2="136" y2="406" stroke="#C88A36" stroke-width="1.8" stroke-linecap="round"/>
+  <text class="fy-sub" x="242" y="411"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', 'Microsoft JhengHei UI', sans-serif"
+        font-size="14.5"
+        font-weight="600"
+        letter-spacing="4.5"
+        fill="#2B7BB9">FU YUAN TRAVEL</text>
+  <line x1="344" y1="406" x2="392" y2="406" stroke="#C88A36" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Heritage Since 1998 Pill Badge -->
+  <rect x="146" y="426" width="188" height="28" rx="14" fill="#0F3554" stroke="#C88A36" stroke-width="1"/>
+  <text x="240" y="445"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="12.5"
+        font-weight="500"
+        letter-spacing="2"
+        fill="#ECC078">SINCE 1998 · 宜蘭羅東</text>
+</svg>

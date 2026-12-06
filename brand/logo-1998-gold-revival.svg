@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="title-rev desc-rev">
+  <title id="title-rev">富元旅遊 Fu Yuan Travel — 方案五：1998 經典金陽煥新版</title>
+  <desc id="desc-rev">深海藍漸層圓角方框搭配香檳金雙細線框，完整傳承 1998 初代原版白色書法流線圖騰，並於右側點綴暖金晨曦圓點與彎弧。</desc>
+  <defs>
+    <!-- Brushed Champagne-Bronze Metallic Outer Bezel Gradient -->
+    <linearGradient id="champagneBezel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B8AC8E"/>
+      <stop offset="35%" stop-color="#96896B"/>
+      <stop offset="70%" stop-color="#AEA182"/>
+      <stop offset="100%" stop-color="#7F7256"/>
+    </linearGradient>
+
+    <!-- Rich Diagonal Deep Ocean to Cerulean Sky Gradient -->
+    <linearGradient id="oceanSquareGrad" x1="8%" y1="8%" x2="92%" y2="92%">
+      <stop offset="0%" stop-color="#16314D"/>
+      <stop offset="48%" stop-color="#234C76"/>
+      <stop offset="100%" stop-color="#4887BC"/>
+    </linearGradient>
+
+    <!-- Inner Champagne Gold Hairline Frame Gradient -->
+    <linearGradient id="innerGoldLine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8BA98" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#9E9070" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#C8BA98" stop-opacity="0.85"/>
+    </linearGradient>
+
+    <!-- Warm Dawn Gold Sun & Crescent Accent Gradient -->
+    <linearGradient id="dawnSunGold" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#DFB46E"/>
+      <stop offset="55%" stop-color="#C6954B"/>
+      <stop offset="100%" stop-color="#A67630"/>
+    </linearGradient>
+
+    <!-- Subtle Soft Drop Shadow for the Luxury Badge -->
+    <filter id="badgeShadow" x="-10%" y="-8%" width="120%" height="122%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#091E32" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- ===================================================================== -->
+  <!-- LUXURY ROUNDED-SQUARE ICON BADGE (x=104..376, y=24..296, 272x272)     -->
+  <!-- ===================================================================== -->
+  <g filter="url(#badgeShadow)">
+    <!-- Outer Champagne-Gold Metallic Bezel -->
+    <rect x="104" y="24" width="272" height="272" rx="74" fill="url(#champagneBezel)"/>
+
+    <!-- Main Deep Ocean Diagonal Gradient Body -->
+    <rect x="115" y="35" width="250" height="250" rx="64" fill="url(#oceanSquareGrad)"/>
+
+    <!-- Subtle Inner Rim Depth Highlight -->
+    <rect x="115.8" y="35.8" width="248.4" height="248.4" rx="63.2" fill="none" stroke="#0E243B" stroke-width="1.5" stroke-opacity="0.45"/>
+
+    <!-- Inner Champagne-Gold Rounded Hairline Frame -->
+    <rect x="150" y="70" width="180" height="180" rx="40" fill="none" stroke="url(#innerGoldLine)" stroke-width="2.4"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- 1998 ORIGINAL CALLIGRAPHIC TOTEM + WARM GOLD SUNRISE ACCENT           -->
+  <!-- Mapped cleanly into the inner 180x180 frame (center 240, 160)         -->
+  <!-- ===================================================================== -->
+  <g transform="translate(166, 81) scale(0.245)">
+    <!-- 1) Warm Dawn Gold Crescent Brow + Round Rising Sun (Right Side) -->
+    <path d="M 430 292
+             C 436 234, 478 202, 536 206
+             C 562 208, 582 218, 592 232
+             C 572 220, 544 216, 516 224
+             C 484 233, 458 256, 444 288
+             C 439 299, 429 301, 430 292 Z"
+          fill="url(#dawnSunGold)"/>
+    <circle cx="552" cy="276" r="54" fill="url(#dawnSunGold)"/>
+
+    <!-- 2) 1998 Iconic White Calligraphic Flowing Totem -->
+    <!-- Upper Wave-Wing ("F" Canopy + Left Inner Curl + Right Upward Flick)
+         seamlessly flowing into Central S-Ribbon & Left Swan/Boat Cradle -->
+    <path fill="#FAF8F2" fill-rule="evenodd"
+          d="M 22 142
+             C 22 62, 102 10, 214 10
+             C 322 10, 412 68, 504 104
+             C 548 121, 580 116, 580 92
+             C 580 68, 546 48, 504 34
+             C 496 31, 498 22, 510 23
+             C 568 30, 616 64, 616 108
+             C 616 158, 560 188, 468 190
+             C 418 191, 396 196, 392 216
+             C 386 248, 416 298, 456 358
+             C 502 426, 524 486, 508 552
+             C 496 600, 464 628, 438 636
+             C 446 622, 452 610, 450 604
+             C 424 636, 376 650, 314 650
+             C 198 650, 82 590, 62 496
+             C 52 450, 76 410, 114 364
+             C 146 325, 158 306, 144 294
+             C 124 278, 80 306, 46 364
+             C 36 380, 22 376, 28 356
+             C 56 294, 116 258, 178 262
+             C 242 266, 284 316, 276 376
+             C 268 432, 206 490, 192 544
+             C 180 590, 236 626, 312 624
+             C 386 622, 432 580, 424 522
+             C 416 466, 344 402, 314 328
+             C 296 284, 304 234, 348 192
+             C 364 176, 360 168, 336 158
+             C 264 130, 194 102, 134 104
+             C 82 106, 46 134, 48 166
+             C 50 202, 98 228, 162 224
+             C 208 221, 246 202, 272 182
+             C 282 174, 292 182, 282 194
+             C 248 228, 194 246, 136 244
+             C 64 242, 22 200, 22 142 Z"/>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- BRAND TYPOGRAPHY LOCKUP                                               -->
+  <!-- ===================================================================== -->
+  <text x="245" y="368"
+        text-anchor="middle"
+        font-family="'Noto Serif TC SemiBold', 'Noto Serif TC', 'Source Han Serif TC', 'PMingLiU', serif"
+        font-size="52"
+        font-weight="700"
+        letter-spacing="11"
+        fill="#0F3554">富元旅遊</text>
+
+  <line x1="90" y1="401" x2="138" y2="401" stroke="#C88A36" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="242" y="406"
+        text-anchor="middle"
+        font-family="'Plus Jakarta Sans', 'Noto Sans TC', sans-serif"
+        font-size="14"
+        font-weight="700"
+        letter-spacing="4.8"
+        fill="#2B7BB9">FU YUAN TRAVEL</text>
+  <line x1="342" y1="401" x2="390" y2="401" stroke="#C88A36" stroke-width="1.5" stroke-linecap="round"/>
+
+  <text x="241" y="436"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="13"
+        font-weight="500"
+        letter-spacing="2.8"
+        fill="#465461">SINCE 1998 · 宜蘭羅東</text>
+</svg>

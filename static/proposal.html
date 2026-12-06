@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>富元旅行社_行程建議書</title>
+  <link rel="stylesheet" href="/static/proposal.css" />
+</head>
+<body>
+  <div class="proposal-toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="toolbar-left">
+        <span id="propStatusBadge" class="prop-badge">載入中</span>
+        <span id="propFilenameHint" class="prop-file-hint">富元旅行社_行程建議書.pdf</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="pbtn" onclick="PROP.copyShareUrl()">複製建議書網址</button>
+        <a id="propLineBtn" href="https://page.line.me/rcl4844i" target="_blank" rel="noopener noreferrer" class="pbtn pbtn-line">開啟官方 LINE (@rcl4844i)</a>
+        <button type="button" id="propPrintBtn" class="pbtn pbtn-primary" onclick="PROP.triggerPrintPdf()">列印／另存標準 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="proposal-sheet" id="proposalRoot">
+    <div class="loading-box">正在載入富元旅行社標準六段式行程建議書...</div>
+  </main>
+
+  <div id="propToast" class="prop-toast no-print" style="display:none;"></div>
+  <script src="/static/proposal.js"></script>
+</body>
+</html>

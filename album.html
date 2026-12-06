@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>完團專屬回憶相簿與動態紀念短片｜富元旅行社 FUHYUAN TRAVEL</title>
+  <link rel="stylesheet" href="./static/album.css" />
+  <script src="./static-demo-api.js"></script>
+</head>
+<body>
+
+<style>
+  #fyStaticDemoBar {
+    background: #092238; color: #FAF7F2; padding: 8px 14px; font-size: 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; border-bottom: 2px solid #C88A36; font-family: "Noto Sans TC", sans-serif;
+  }
+  #fyStaticDemoBar .fy-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #fyStaticDemoBar a { color: #FAF7F2; text-decoration: none; padding: 3px 8px; border: 1px solid rgba(255,255,255,0.24); border-radius: 4px; }
+  #fyStaticDemoBar a:hover { background: #C88A36; color: #092238; border-color: #C88A36; }
+  #fyStaticDemoBar button { background: #B84A27; color: #FFF; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  @media print { #fyStaticDemoBar { display: none !important; } }
+</style>
+<div id="fyStaticDemoBar">
+  <strong>富元靜態測試環境（資料存於本機瀏覽器）</strong>
+  <div class="fy-links">
+    <a href="./index.html">前台官網</a>
+    <a href="./admin.html">後台 ERP</a>
+    <a href="./proposal.html?code=ITN-JP-NGO05">行程建議書 PDF</a>
+    <a href="./guide.html?token=ejrarPV1w5671XiUH5Hhtsgo">隨身手冊</a>
+    <a href="./contract.html?token=55sQ65kSj57V1k8aasYI1Y76">電子契約</a>
+    <a href="./album.html?token=mwaG13EUlbgImd2AY9KtqA-j">完團回憶劇場</a>
+    <a href="./social-hub.html">社群管理總覽</a>
+    <a href="./brand/brand-showcase.html">品牌標誌</a>
+    <button type="button" onclick="window.FuYuanStaticDemo && window.FuYuanStaticDemo.reset()">重置測試資料</button>
+  </div>
+</div>
+
+  <div id="albumAppRoot">
+    <div style="max-width:540px; margin:5rem auto; text-align:center; color:#8A99A8;">正在載入加密完團回憶相簿與動態劇場...</div>
+  </div>
+  <div id="albToast" class="alb-toast" role="status" aria-live="polite"></div>
+  <script src="./static/album.js"></script>
+</body>
+</html>

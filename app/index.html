@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>富元旅行社｜團體報價與營運試算系統（交觀甲第5968號）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-identity">
+          <div class="brand-mark" aria-hidden="true">
+            <!-- 龜山島 × F 標誌 (Guishan Island Silhouette Integrated as Middle Stroke of Letter F) -->
+            <svg width="32" height="32" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- F 上橫筆與左豎筆 -->
+              <path d="M12 10H38C35 13.5 31 14.5 25 14.5H17.5V38H12V10Z" fill="#1B3650"/>
+              <!-- F 中橫筆：昂首東望的龜山島（龜尾、隆起龜甲山稜、昂首龜頭） -->
+              <path d="M17.5 25.5C20 25.5 22.5 19.2 27.5 19.2C31.5 19.2 33.8 22.8 35.2 23.6C36.8 22.0 38.6 21.4 40.2 22.2C41.2 22.8 41.0 24.6 39.2 25.5H17.5Z" fill="#9E5422"/>
+              <!-- 太平洋海平面細弧 -->
+              <path d="M9 40.5C17 38.5 31 38.5 41 40.5" stroke="#1B3650" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="brand-title-group">
+            <h1>富元旅行社　團體報價與營運試算系統</h1>
+            <p class="brand-subtitle">創立於 1998 年｜宜蘭縣羅東鎮公正路 353 號 1 樓（羅東高中正對面）｜交觀甲第 5968 號・統編 16409828</p>
+          </div>
+        </div>
+
+        <div class="topbar-meta num">
+          <span>門市專線：03-9616980</span>
+          <span class="meta-divider">|</span>
+          <span>年度經營目標：扣除聘僱薪資與管銷後　稅前淨利 NT$ 5,000,000 以上</span>
+        </div>
+      </div>
+
+      <nav class="module-nav" role="tablist" aria-label="報價與營運試算功能選單">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-tab="dashboard" id="tab-btn-dashboard">
+          1. 老闆營運總覽與薪資損益
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="quote" id="tab-btn-quote">
+          2. 團體報價與雙方案試算
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="negotiate" id="tab-btn-negotiate">
+          3. 業務議價底線試算
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="radar" id="tab-btn-radar">
+          4. 近期出團進度與催團文案
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="crm-elder" id="tab-btn-crm-elder">
+          5. 客戶資料整理與手機報價單
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="role-bar">
+    <div class="role-bar-inner">
+      <div class="role-group" id="team-role-group" role="group" aria-label="店內成員操作視角">
+        <span class="role-label">店內成員視角：</span>
+        <button type="button" class="role-btn active" data-role="accounting">會計兼 OP（聘僱・全損益對帳）</button>
+        <button type="button" class="role-btn" data-role="op">OP 兼行政（聘僱・快速排單報價）</button>
+        <button type="button" class="role-btn" data-role="boss">老闆營運總覽與提案（爸爸・平板展示）</button>
+        <button type="button" class="role-btn" data-role="itguide">導遊兼 IT（哥哥・帶團退佣與系統維護）</button>
+      </div>
+      <div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-privacy-shield" aria-pressed="false">
+          客戶防窺遮罩：關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-main">
+    <div class="role-note" id="role-context-banner"></div>
+
+    <!-- =====================================================================
+         MODULE 1: 老闆營運總覽與真實薪資損益表
+         ===================================================================== -->
+    <section class="module-panel active" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-btn-dashboard">
+      <div class="section-header">
+        <div>
+          <h2>老闆營運總覽與年度損益試算</h2>
+          <p>完整計入 2 名聘僱員工（OP 兼行政、會計兼 OP）月薪勞健保與年終、哥哥導遊兼 IT 薪資津貼（爸爸老闆不支領固定薪資），核算真實稅前淨利潤。</p>
+        </div>
+        <div class="segmented-control" id="dash-target-mode" role="group" aria-label="年度營運規模切換">
+          <button type="button" class="seg-btn active" data-mode="net500">目標規模：年稅前淨利 500 萬以上（自組 84 團＋門市代辦）</button>
+          <button type="button" class="seg-btn" data-mode="gross500">首年穩健期：自組 56 團＋門市代辦基準</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label">預估年度稅前淨利潤（扣除員工薪資店租管銷）</div>
+          <div class="kpi-value num internal-secret" id="kpi-annual-val">NT$ 5,509,578</div>
+          <div class="progress-track">
+            <div class="progress-fill ochre" id="kpi-annual-bar" style="width: 100%"></div>
+          </div>
+          <div class="kpi-meta num">
+            <span id="kpi-annual-target-text">總毛利 855.3 萬 － 總費用 304.4 萬</span>
+            <span id="kpi-annual-gap-text">達成率 110.2%</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">本月綜合毛利（團費＋機票與日本退佣＋證照）</div>
+          <div class="kpi-value num internal-secret" id="kpi-month-profit">NT$ 748,000</div>
+          <div class="progress-track">
+            <div class="progress-fill ok" style="width: 86%"></div>
+          </div>
+          <div class="kpi-meta num internal-secret">
+            <span id="kpi-month-rev">團費表面毛利 49.5 萬 ＋ 退佣與證照 25.3 萬</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">近期團體成團率與門市護照收件</div>
+          <div class="kpi-value num">91.7%</div>
+          <div class="progress-track">
+            <div class="progress-fill ok" style="width: 91.7%"></div>
+          </div>
+          <div class="kpi-meta">
+            <span>本月門市護照與簽證收件 195 件</span>
+            <button type="button" class="btn btn-outline btn-sm" data-goto-tab="radar">查看出團進度</button>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">單團排單報價時間與行銷投報率</div>
+          <div class="kpi-value num">4 分鐘 <small style="font-size:0.88rem;font-weight:500;color:var(--ink-500);">/ 雙方案報價</small></div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 88%"></div>
+          </div>
+          <div class="kpi-meta num">
+            <span>以往人工排單約 3 至 4 小時</span>
+            <span>廣告毛利比 13.8 倍</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-dash-main">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">全年 1 至 12 月毛利來源預估（點選月份可查看明細）</h3>
+              <div class="card-subtitle">區分自組團體表面毛利、機票與日本當地退佣回扣、以及羅東門市證照機票代辦收入</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--brand-navy)"></span>團體表面毛利</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--brand-ochre)"></span>機票與日本當地退佣</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#6c889e"></span>門市證照與機票代訂</span>
+            </div>
+          </div>
+
+          <div class="monthly-bars-wrap" id="monthly-bars-container" aria-label="各月毛利來源長條圖"></div>
+
+          <div id="monthly-detail-strip" class="internal-secret" style="margin-top:12px;padding:10px 14px;background:var(--bg-muted);border:1px solid var(--border-line);border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.85rem;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">三大業務來源毛利結構</h3>
+              <div class="card-subtitle">兼顧門市日常散客現金收入與日本秘境團、公會考察團利潤</div>
+            </div>
+          </div>
+          <div id="product-contribution-list" class="internal-secret"></div>
+        </div>
+      </div>
+
+      <!-- Editable Real Staffing Payroll & Fixed OPEX Baseline Table -->
+      <div class="card internal-secret" style="margin-top: 20px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">年度真實人事薪資、公正路店租與固定支出基準表（可隨時微調試算）</h3>
+            <div class="card-subtitle">資深 OP 月薪 $45,000（保 14 個月）、會計新人月薪 $30,000（保 14 個月）、一樓店租 $30,000/月、哥哥網站維護津貼 $15,000/月、爸爸固定支薪 $0</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-reset-opex">還原確認基準</button>
+        </div>
+
+        <div class="grid-4 num" style="margin-bottom: 14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="opex-emp-payroll">2 名聘僱員工年成本（保 14 個月＋勞健保勞退）</label>
+            <input type="number" id="opex-emp-payroll" class="form-input num" step="5000" value="1230000" />
+            <div style="font-size:0.76rem;color:var(--ink-500);margin-top:4px;">資深OP $738,000（$4.5萬×14＋勞健保退）＋ 會計新人 $492,000（$3萬×14＋勞健保退）</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="opex-brother-pay">哥哥網站維護固定津貼（年計）</label>
+            <input type="number" id="opex-brother-pay" class="form-input num" step="5000" value="180000" />
+            <div style="font-size:0.76rem;color:var(--ok-text);margin-top:4px;">固定津貼 $1.5萬/月 ＋ 月排2團日本導遊兼領隊($250/人/天約$4萬)＝月總收 $5.5萬+</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="opex-store-rent">羅東公正路 1 樓店面房租（年計）</label>
+            <input type="number" id="opex-store-rent" class="form-input num" step="6000" value="360000" />
+            <div style="font-size:0.76rem;color:var(--ink-500);margin-top:4px;">每月房租 NT$ 30,000 × 12 個月（爸爸負責人固定支薪 NT$ 0）</div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="opex-store-admin">水電保險規費、系統費與績效獎金</label>
+            <input type="number" id="opex-store-admin" class="form-input num" step="5000" value="913662" />
+            <div style="font-size:0.76rem;color:var(--ink-500);margin-top:4px;">含水電電信保險公會 $24萬、網站與LINE $6.6萬、公會推廣與獎金池</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-top:12px;border-top:1px solid var(--border-line);">
+          <div style="min-width:300px;flex:1;">
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;margin-bottom:4px;">
+              <span>每月 FB / IG 羅東與宜蘭在地廣告預算：</span>
+              <span class="num" id="ad-budget-label" style="color:var(--brand-navy);">NT$ 30,000 / 月（年計 NT$ 360,000）</span>
+            </div>
+            <input type="range" class="range-slider" id="ad-budget-slider" min="15000" max="75000" step="5000" value="30000" aria-label="每月廣告預算滑桿" />
+          </div>
+          <div class="num" style="background:var(--bg-muted);border:1px solid var(--border-line);border-radius:var(--radius-md);padding:10px 18px;font-size:0.9rem;">
+            <span>年度總營業費用合計：<strong id="opex-total-display">NT$ 3,043,662</strong></span>
+            <span style="margin:0 10px;color:var(--border-strong);">|</span>
+            <span>試算稅前淨利潤：<strong id="opex-ebt-display" style="color:var(--ok-text);font-size:1.05rem;">NT$ 5,509,578</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storefront & Online Conversion Summary -->
+      <div class="card" style="margin-top: 20px;">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">羅東高中對面門市代辦價目基準 ＆ 社群導流轉換預估</h3>
+            <div class="card-subtitle">以具競爭力的證照代辦價格吸引宜蘭鄉親與學生家長進店、加入 LINE 官方帳號，穩定累積自由行機票與團體客源</div>
+          </div>
+        </div>
+        <div class="grid-dash-main" style="margin-top:0;align-items:start;">
+          <div>
+            <table class="data-table num">
+              <thead>
+                <tr>
+                  <th>門市常態代辦項目</th>
+                  <th class="right">對客收費</th>
+                  <th class="right">規費／同業成本</th>
+                  <th class="right">每件實賺毛利</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>一般晶片護照新辦／換發（14歲以上）</td>
+                  <td class="right">NT$ 1,600</td>
+                  <td class="right">NT$ 1,300</td>
+                  <td class="right"><strong>NT$ 300</strong></td>
+                </tr>
+                <tr>
+                  <td>孩童護照代辦（未滿14歲）／護照急件加價</td>
+                  <td class="right">NT$ 1,200 起</td>
+                  <td class="right">NT$ 900 起</td>
+                  <td class="right"><strong>NT$ 300 ~ 500</strong></td>
+                </tr>
+                <tr>
+                  <td>卡式台胞證新辦（標準件）</td>
+                  <td class="right">NT$ 1,650</td>
+                  <td class="right">NT$ 1,250</td>
+                  <td class="right"><strong>NT$ 400</strong></td>
+                </tr>
+                <tr>
+                  <td>越南電子簽證代辦</td>
+                  <td class="right">NT$ 1,350</td>
+                  <td class="right">NT$ 850</td>
+                  <td class="right"><strong>NT$ 500</strong></td>
+                </tr>
+                <tr>
+                  <td>自由行機票同業開票／日本包車訂房代訂</td>
+                  <td class="right">依航段報價</td>
+                  <td class="right">甲種同業票價</td>
+                  <td class="right"><strong>約 5% ~ 7% 退佣</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="funnel-bars-wrapper" style="padding-top:4px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2: 團體報價與雙方案試算
+         ===================================================================== -->
+    <section class="module-panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-btn-quote">
+      <div class="section-header">
+        <div>
+          <h2>大盤行程改版、雙模式報價（同業併團／自組地接）＆ 專屬推銷說明書</h2>
+          <p>支援貼上大型批發旅行社行程文字快速整理為富元格式，可切換「同業併團退佣（參團）」或「自組訂房地接」試算利潤，並產出無內部成本的推銷說明單。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btn-open-sales-brochure">開啟《富元專屬行程推銷說明書》（平板／列印）</button>
+          <button type="button" class="btn btn-ochre" id="btn-quote-to-negotiate">帶入「議價底線試算」</button>
+          <button type="button" class="btn btn-outline" id="btn-quote-to-elder">預覽「客戶手機大字報價單」</button>
+        </div>
+      </div>
+
+      <!-- 大公司行程文字貼上改版整理器 -->
+      <div class="wholesaler-importer">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:0.95rem;color:var(--ink-900);">參考大公司行程文字貼上改版整理（自動去除他社團號字眼並轉為富元標準格式）</strong>
+            <div style="font-size:0.8rem;color:var(--ink-500);margin-top:2px;">日常向可樂、雄獅、東南等大盤索取行程時，貼上文字即可整理成富元專屬推銷行程表</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="preset-btn" data-ws-sample="ws1">可樂旅遊・東北賞楓範例</button>
+            <button type="button" class="preset-btn" data-ws-sample="ws2">雄獅旅遊・九州溫泉範例</button>
+            <button type="button" class="preset-btn" data-ws-sample="ws3">東南旅遊・北陸合掌村範例</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;">
+          <textarea id="ws-raw-input" class="form-textarea" rows="3" placeholder="貼上大盤旅行社網頁或傳單行程文字（例如：Day1 桃園/仙台... 餐食/住宿），點擊右側按鈕即可整理為下方富元行程表"></textarea>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn btn-primary" id="btn-parse-wholesaler">整理為富元專屬行程</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-clear-wholesaler">還原內建範本</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-quote-layout">
+        <div class="card">
+          <div class="card-header" style="margin-bottom:12px;">
+            <h3 class="card-title">作業模式與報價條件設定</h3>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">選擇出團獲利模式</label>
+            <div class="segmented-control" id="q-biz-mode-tabs" style="width:100%;">
+              <button type="button" class="seg-btn active" style="flex:1;" data-qmode="self">自組訂房地接（賺價差與回扣）</button>
+              <button type="button" class="seg-btn" style="flex:1;" data-qmode="cosell">同業併團參團（賺大盤退佣）</button>
+            </div>
+          </div>
+
+          <!-- 同業併團退佣專用控制區 -->
+          <div id="q-cosell-controls" style="display:none;background:var(--bg-muted);border:1px solid var(--border-line);border-radius:var(--radius-md);padding:12px;margin-bottom:14px;">
+            <div class="form-group">
+              <label class="form-label" for="q-cosell-supplier">配合上游大盤旅行社</label>
+              <select id="q-cosell-supplier" class="form-select">
+                <option value="可樂旅遊">可樂旅遊（同業B2B併團）</option>
+                <option value="雄獅旅遊">雄獅旅遊（同業B2B併團）</option>
+                <option value="東南旅遊">東南旅遊（同業B2B併團）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="q-cosell-retail">上游大盤直客牌價（每人）</label>
+              <input type="number" id="q-cosell-retail" class="form-input num" step="100" value="39900" />
+            </div>
+            <div class="form-group">
+              <div class="form-label">
+                <span>大盤給予同業退佣金額（每人）</span>
+                <strong class="num" id="q-cosell-comm-label" style="color:var(--ok-text);">NT$ 3,200（8.0%）</strong>
+              </div>
+              <input type="range" id="q-cosell-comm" class="range-slider" min="1000" max="6500" step="100" value="3200" aria-label="同業退佣金額滑桿" />
+            </div>
+            <div style="font-size:0.78rem;color:var(--ink-500);">
+              說明：人數未達自組門檻時，改報可樂、雄獅或東南大盤團體賺取退佣，無流團賠車資風險。
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="q-payment-method">客戶收款方式（試算刷卡手續費影響）</label>
+            <select id="q-payment-method" class="form-select">
+              <option value="cash_wire" selected>現金 ／ 銀行匯款（0% 手續費，毛利完整保留）</option>
+              <option value="fuyuan_card">刷富元自家卡機 ／ 線上刷卡（扣除約 2% 手續費成本）</option>
+              <option value="upstream_card">轉刷可樂／雄獅／東南上游代刷卡單（併團免扣富元手續費）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="q-destination">1. 旅遊路線範本</label>
+            <select id="q-destination" class="form-select">
+              <option value="tohoku">日本東北奧入瀨溪・百選溫泉慢旅 5 日</option>
+              <option value="kyushu">日本九州由布院・高千穗峽孝親慢旅 5 日</option>
+              <option value="guild_hokuriku">日本北陸合掌村・加賀屋公會考察 5 日</option>
+              <option value="danang">越南峴港會安古鎮・五星渡假小包團 5 日</option>
+              <option value="zhangjiajie">大陸張家界天門山・百龍電梯無購物 6 日</option>
+              <option value="alishan">阿里山森林鐵道・日月潭樂齡慢遊 3 日</option>
+            </select>
+          </div>
+
+          <div class="grid-2" style="gap:12px;">
+            <div class="form-group">
+              <label class="form-label" for="q-days">2. 旅遊天數</label>
+              <select id="q-days" class="form-select num">
+                <option value="3">3 日（2 夜）</option>
+                <option value="4">4 日（3 夜）</option>
+                <option value="5" selected>5 日（4 夜）</option>
+                <option value="6">6 日（5 夜）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="q-season">3. 出發季節檔期</label>
+              <select id="q-season" class="form-select">
+                <option value="low">平日淡季（機酒約 92 折）</option>
+                <option value="regular" selected>一般平季（標準合約價）</option>
+                <option value="peak">賞楓賞櫻／連假旺季（+15%）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>4. 成團人數（自動切換車型攤提）</span>
+              <strong class="num" id="q-pax-display" style="color:var(--brand-ochre);">16 人（25人座中巴）</strong>
+            </div>
+            <input type="range" id="q-pax-slider" class="range-slider" min="4" max="36" step="1" value="16" aria-label="成團人數滑桿" />
+            <div class="preset-group" id="q-pax-presets">
+              <button type="button" class="preset-btn" data-pax="6">6 人小包團</button>
+              <button type="button" class="preset-btn active" data-pax="16">16 人中巴團</button>
+              <button type="button" class="preset-btn" data-pax="32">32 人公會大巴</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="q-hotel">5. 住宿飯店等級</label>
+            <select id="q-hotel" class="form-select">
+              <option value="standard">超值精選（4 星市區＋溫泉飯店）</option>
+              <option value="deluxe" selected>尊榮標準（百選溫泉一泊二食＋近電梯房）</option>
+              <option value="luxury">高規私旅（加賀屋／星野同級名旅館）</option>
+            </select>
+          </div>
+
+          <div class="form-group internal-secret">
+            <div class="form-label">
+              <span>6. 前端表面團費毛利率設定</span>
+              <strong class="num" id="q-margin-target-label">13.5%</strong>
+            </div>
+            <input type="range" id="q-margin-slider" class="range-slider" min="8" max="24" step="0.5" value="13.5" aria-label="前端表面毛利率滑桿" />
+          </div>
+
+          <div class="form-group internal-secret" style="background:var(--ok-bg);padding:11px 12px;border-radius:var(--radius-md);border:1px solid var(--ok-border);">
+            <div class="form-label" style="margin-bottom:4px;">
+              <span style="color:var(--ok-text);">7. 後端退佣預估（機票退佣＋當地餐宿回扣）</span>
+              <strong class="num" id="q-rebate-label" style="color:var(--ok-text);">+ NT$ 2,200 / 人</strong>
+            </div>
+            <input type="range" id="q-rebate-slider" class="range-slider" min="0" max="3800" step="100" value="1400" aria-label="當地飯店餐廳回扣滑桿" />
+            <div style="font-size:0.76rem;color:var(--ok-text);" id="q-rebate-detail-note"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-label"><span>8. 接駁與服務包含項目</span></div>
+            <label class="check-row">
+              <input type="checkbox" id="q-luodong-shuttle" checked />
+              <div>
+                <div class="check-title">包含「宜蘭羅東—桃園機場來回專車接送」</div>
+                <div class="check-desc" id="q-shuttle-desc"></div>
+              </div>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="q-include-tips" checked />
+              <div>
+                <div class="check-title">包含全程領隊、導遊與駕駛服務費（小費內含）</div>
+                <div class="check-desc">出境團每日 NT$ 300、國旅每日 NT$ 150，免除長輩現場掏小費不便</div>
+              </div>
+            </label>
+
+            <label class="check-row" style="margin-bottom:0;">
+              <input type="checkbox" id="q-no-shopping" checked />
+              <div>
+                <div class="check-title">全程不進強迫推銷購物站</div>
+                <div class="check-desc">保留充足泡湯與漫步時間，僅順遊日本正常伴手名產館</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="quote-summary-strip">
+            <div>
+              <div class="qs-label">建議對客報價（含稅每人）</div>
+              <div class="qs-val ochre num" id="q-out-price">NT$ 44,300</div>
+              <div class="qs-sub num internal-secret" id="q-out-cost-sub">每人表面成本 NT$ 38,269</div>
+            </div>
+            <div class="internal-secret">
+              <div class="qs-label">單客真實毛利（含後端退佣）</div>
+              <div class="qs-val num" id="q-out-unit-gp">NT$ 8,231</div>
+              <div class="qs-sub num" id="q-out-rebate-sub">表面 $6,031 + 退佣 $2,200</div>
+            </div>
+            <div class="internal-secret">
+              <div class="qs-label">單團預估總毛利（會計口徑）</div>
+              <div class="qs-val ok num" id="q-out-total-gp">NT$ 131,696</div>
+              <div class="qs-sub num" id="q-out-total-rev">整團總團費 NT$ 708,800</div>
+            </div>
+            <div class="internal-secret">
+              <div class="qs-label">真實綜合毛利率</div>
+              <div class="qs-val ok num" id="q-out-margin-pct">18.6%</div>
+              <div class="qs-sub" id="q-out-margin-tag">表面毛利 13.6%，加計退佣利潤穩健</div>
+            </div>
+          </div>
+
+          <div class="payment-guard-box direct-paylink" id="q-payment-guard-box">
+            <!-- Populated by JS: Card fee protection & payment routing -->
+          </div>
+
+          <div class="card" style="margin-bottom:18px;" id="q-ab-card-wrapper">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">公會與企業提案專用：A 高規版 ／ B 超值版 雙方案對照</h3>
+                <div class="card-subtitle">方便爸爸拜訪公會理事長時一次提供兩種預算選擇，避免單一價格被同業比價</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-ab-proposal">複製雙方案報價文字</button>
+            </div>
+            <div class="ab-grid" id="q-ab-compare-cards"></div>
+          </div>
+
+          <div class="card internal-secret" style="margin-bottom:18px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">每人成本攤提與後端退佣明細表</h3>
+                <div class="card-subtitle">開啟客戶防窺遮罩時，本表會自動模糊隱藏</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-quote-text">複製對客報價摘要</button>
+            </div>
+
+            <table class="data-table num">
+              <thead>
+                <tr>
+                  <th>項目名稱</th>
+                  <th>計算基準與人數攤提說明</th>
+                  <th class="right">每人金額</th>
+                  <th class="right">佔比</th>
+                </tr>
+              </thead>
+              <tbody id="q-cost-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="q-itin-heading">每日行程規劃表</h3>
+                <div class="card-subtitle" id="q-itin-subheading"></div>
+              </div>
+              <span style="font-size:0.8rem;color:var(--ink-500);">可直接同步至客戶手機報價頁</span>
+            </div>
+            <div id="q-itinerary-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3: 業務議價底線試算
+         ===================================================================== -->
+    <section class="module-panel" id="panel-negotiate" role="tabpanel" aria-labelledby="tab-btn-negotiate">
+      <div class="section-header">
+        <div>
+          <h2>業務議價底線試算與替代讓利建議</h2>
+          <p>當客戶要求減價、贈送羅東機場接駁、免收小費或出團人數減少時，即時試算含退佣後的真實毛利率與最低守住底價。</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label for="neg-tour-switcher" style="font-size:0.84rem;font-weight:600;">試算團次：</label>
+          <select id="neg-tour-switcher" class="form-select" style="width:auto;min-width:260px;">
+            <option value="tohoku">日本東北奧入瀨溪・百選溫泉 5 日</option>
+            <option value="kyushu">日本九州由布院・孝親慢旅 5 日</option>
+            <option value="guild_hokuriku">日本北陸合掌村・公會考察 5 日</option>
+            <option value="danang">越南峴港會安古鎮・小包團 5 日</option>
+            <option value="zhangjiajie">大陸張家界・百龍電梯無購物 6 日</option>
+            <option value="alishan">阿里山森林鐵道・樂齡慢遊 3 日</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="defense-bar status-green" id="neg-traffic-banner">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div class="traffic-indicator" aria-label="毛利防線燈號">
+            <span class="lamp red" id="bulb-red"></span>
+            <span class="lamp yellow" id="bulb-yellow"></span>
+            <span class="lamp green on" id="bulb-green"></span>
+          </div>
+          <div>
+            <div style="font-size:1.05rem;font-weight:700;" id="neg-status-title">綠燈安全區：可依此條件簽約收訂</div>
+            <div style="font-size:0.85rem;margin-top:2px;" id="neg-status-desc"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span class="status-label warn num internal-secret" id="neg-dad-floor-code">最低守住底價：NT$ 42,600</span>
+          <button type="button" class="btn btn-primary" id="btn-neg-lock-order">確認價格並預覽客戶報價單</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;padding:14px 18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:0.86rem;font-weight:600;">常見議價情境快速套用：</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-neg-preset="cut1000">情境一：熟客要求每人減價 1,000 元</button>
+            <button type="button" class="btn btn-outline btn-sm" data-neg-preset="drop12shuttle">情境二：16 人減為 12 人且要求維持原價送接駁</button>
+            <button type="button" class="btn btn-outline btn-sm" data-neg-preset="notips1500">情境三：要求免收小費且每人折價 2,500 元（低於底線）</button>
+            <button type="button" class="btn btn-outline btn-sm" data-neg-preset="reset">還原標準報價</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-negotiate-layout">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">議價條件與人數變動調整</h3>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>1. 每人現金折價金額</span>
+              <strong class="num" id="neg-discount-label" style="color:var(--danger-text);">- NT$ 0 / 人</strong>
+            </div>
+            <input type="range" id="neg-discount-slider" class="range-slider" min="0" max="4500" step="100" value="0" aria-label="每人現金折價滑桿" />
+          </div>
+
+          <div class="form-group">
+            <div class="form-label">
+              <span>2. 實際出團人數（原報價基準：<span id="neg-base-pax-txt">16</span> 人）</span>
+              <strong class="num" id="neg-actual-pax-label">16 人</strong>
+            </div>
+            <input type="range" id="neg-pax-slider" class="range-slider" min="4" max="36" step="1" value="16" aria-label="實際出團人數滑桿" />
+            <div id="neg-pax-warning" style="font-size:0.8rem;color:var(--ink-500);margin-top:4px;"></div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label"><span>3. 客戶要求由旅行社吸收之項目</span></div>
+            <label class="check-row">
+              <input type="checkbox" id="neg-free-shuttle" />
+              <div>
+                <div class="check-title">免費招待「宜蘭羅東—桃園機場來回專車接送」</div>
+                <div class="check-desc num" id="neg-free-shuttle-cost"></div>
+              </div>
+            </label>
+
+            <label class="check-row">
+              <input type="checkbox" id="neg-free-tips" />
+              <div>
+                <div class="check-title">免收全程領隊、導遊與駕駛服務費（由公司吸收）</div>
+                <div class="check-desc num" id="neg-free-tips-cost"></div>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-label">
+              <span style="color:var(--ok-text);">4. 改用低成本替代禮遇（不直接折減團費現金）</span>
+            </div>
+            <label class="check-row" style="background:var(--ok-bg);border-color:var(--ok-border);">
+              <input type="checkbox" id="neg-gift-insure" />
+              <div>
+                <div class="check-title">升級 1,000 萬海外旅平險＋不便險，並免收門市護照代辦費（省 $300）</div>
+                <div class="check-desc num">旅行社實際增加成本約 NT$ 260/人，客戶感受價值約 NT$ 1,500/人</div>
+              </div>
+            </label>
+
+            <label class="check-row" style="background:var(--ok-bg);border-color:var(--ok-border);margin-bottom:0;">
+              <input type="checkbox" id="neg-gift-voucher" />
+              <div>
+                <div class="check-title">第一晚溫泉晚宴招待日本清酒席間佐餐＋贈下次參團折抵券 NT$ 1,000</div>
+                <div class="check-desc num">當地採購實際成本約 NT$ 190/人，兼顧公會團長面子與回購率</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="card internal-secret" style="margin-bottom:18px;">
+            <div class="card-header">
+              <h3 class="card-title">議價前後毛利變動對照（含後端退佣）</h3>
+            </div>
+            <div class="grid-3 num" style="gap:10px;margin-bottom:14px;">
+              <div style="background:var(--bg-muted);padding:12px;border-radius:var(--radius-md);border:1px solid var(--border-line);">
+                <div style="font-size:0.76rem;color:var(--ink-500);">原單團真實總毛利</div>
+                <div style="font-size:1.2rem;font-weight:700;" id="neg-orig-gp">NT$ 131,696</div>
+                <div style="font-size:0.76rem;color:var(--ink-500);" id="neg-orig-pct">原綜合毛利 18.6%</div>
+              </div>
+              <div style="background:var(--bg-muted);padding:12px;border-radius:var(--radius-md);border:1px solid var(--border-line);">
+                <div style="font-size:0.76rem;color:var(--ink-500);">議價後真實總毛利</div>
+                <div style="font-size:1.2rem;font-weight:700;" id="neg-new-gp">NT$ 131,696</div>
+                <div style="font-size:0.76rem;font-weight:600;" id="neg-new-pct">新綜合毛利 18.6%</div>
+              </div>
+              <div style="background:var(--danger-bg);padding:12px;border-radius:var(--radius-md);border:1px solid var(--danger-border);">
+                <div style="font-size:0.76rem;color:var(--danger-text);">毛利增減金額</div>
+                <div style="font-size:1.2rem;font-weight:700;color:var(--danger-text);" id="neg-lost-gp">NT$ 0</div>
+                <div style="font-size:0.76rem;color:var(--danger-text);" id="neg-final-price-txt">成交價 NT$ 44,300/人</div>
+              </div>
+            </div>
+
+            <div id="neg-erosion-detail" style="font-size:0.83rem;background:var(--bg-muted);border-radius:var(--radius-md);padding:10px 12px;border:1px solid var(--border-line);"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">實用溝通話術建議（供爸爸拜訪公會與行政回覆 LINE 使用）</h3>
+                <div class="card-subtitle">以保險升級、免收護照代辦費與晚宴清酒取代現金折讓，守住合理利潤</div>
+              </div>
+            </div>
+            <div id="neg-ai-scripts-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4: 近期出團進度與催團文案
+         ===================================================================== -->
+    <section class="module-panel" id="panel-radar" role="tabpanel" aria-labelledby="tab-btn-radar">
+      <div class="section-header">
+        <div>
+          <h2>近期出團收訂進度與催團文案產生器</h2>
+          <p>掌握各梯次收訂人數與成團門檻，點選任一梯次即可產生對應的 LINE 官方帳號、Facebook 與 Instagram 招攬文案及官網報名連結。</p>
+        </div>
+        <div class="segmented-control" id="radar-filter-group" role="group" aria-label="出團狀態篩選">
+          <button type="button" class="seg-btn active" data-filter="all">全部近期梯次</button>
+          <button type="button" class="seg-btn" data-filter="closing">收訂湊團中</button>
+          <button type="button" class="seg-btn" data-filter="guaranteed">已達門檻保證出團</button>
+        </div>
+      </div>
+
+      <div class="radar-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">近期團體收訂一覽（點選梯次可切換右側文案）</h3>
+              <div class="card-subtitle">已同步富元官方網站（埠號 8899）線上報名頁面狀態</div>
+            </div>
+          </div>
+          <div id="radar-tours-list"></div>
+        </div>
+
+        <div class="card" style="position:sticky;top:118px;">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title" id="radar-gen-title">催團文案預覽</h3>
+              <div class="card-subtitle" id="radar-gen-subtitle"></div>
+            </div>
+          </div>
+
+          <div class="segmented-control" id="radar-channel-tabs" style="width:100%;margin-bottom:12px;">
+            <button type="button" class="seg-btn active" style="flex:1;" data-channel="line">LINE 官方帳號推播</button>
+            <button type="button" class="seg-btn" style="flex:1;" data-channel="fb">FB 宜蘭在地貼文</button>
+            <button type="button" class="seg-btn" style="flex:1;" data-channel="ig">IG 短文案</button>
+          </div>
+
+          <div class="copy-box" id="radar-copy-output"></div>
+
+          <div style="margin-top:12px;padding:12px;background:var(--bg-muted);border:1px solid var(--border-line);border-radius:var(--radius-md);">
+            <div style="font-size:0.78rem;font-weight:600;color:var(--ink-700);margin-bottom:6px;">富元官方網站專屬行程與線上報名連結：</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" readonly class="form-input num" id="radar-signup-url" style="font-size:0.82rem;padding:7px 10px;" value="" />
+              <button type="button" class="btn btn-outline btn-sm" id="btn-copy-radar-url">複製網址</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-ochre" style="flex:1;" id="btn-copy-radar-post">複製文案與報名連結</button>
+            <button type="button" class="btn btn-line" style="flex:1;" id="btn-dispatch-line-push">記錄分眾推播排程</button>
+          </div>
+
+          <div id="radar-push-feedback" style="display:none;margin-top:12px;padding:11px 14px;border-radius:var(--radius-md);background:var(--ok-bg);border:1px solid var(--ok-border);font-size:0.84rem;color:var(--ok-text);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 5: 客戶資料整理與手機長輩大字報價單預覽
+         ===================================================================== -->
+    <section class="module-panel" id="panel-crm-elder" role="tabpanel" aria-labelledby="tab-btn-crm-elder">
+      <div class="section-header">
+        <div>
+          <h2>門市新客快速建檔、舊資料文字整理 ＆ 客戶手機大字版報價單</h2>
+          <p>免等過往紙本資料一次找齊，一方面從一樓門市代辦護照即時建檔，一方面將翻出的舊名片與 LINE 對話貼上整理，並產出適合長輩閱讀的大字報價單。</p>
+        </div>
+      </div>
+
+      <div class="grid-crm-preview">
+        <div class="card">
+          <div style="background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--radius-md);padding:13px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;color:var(--ink-900);font-size:0.92rem;">羅東高中對面一樓門市：護照代辦新客快速建檔</div>
+              <div style="font-size:0.8rem;color:var(--ok-text);margin-top:2px;">來店辦理護照（代辦費每本 NT$ 300）同步記錄聯絡電話、旅遊偏好與十年效期</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-walkin-passport-demo">帶入門市護照收件範例（4 本）</button>
+          </div>
+
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">舊名片、LINE 詢價紀錄與舊名單文字整理</h3>
+              <div class="card-subtitle">自動整理聯絡人、飲食禁忌、長輩行動力備註與護照效期不足 6 個月提醒</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:0.8rem;color:var(--ink-500);">載入測試範例：</span>
+            <button type="button" class="preset-btn active" data-crm-sample="sample1">範例一：羅東王大哥夫婦 LINE 詢價（護照將到期）</button>
+            <button type="button" class="preset-btn" data-crm-sample="sample2">範例二：商業公會林理事長舊名片與飲食備註</button>
+            <button type="button" class="preset-btn" data-crm-sample="sample3">範例三：退休教師聯誼會舊表格文字</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="crm-raw-input">貼上原始對話或舊名片備註文字：</label>
+            <textarea id="crm-raw-input" class="form-textarea" rows="4"></textarea>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <button type="button" class="btn btn-primary" id="btn-parse-crm">解析並建立結構化客戶卡</button>
+            <button type="button" class="btn btn-ochre" id="btn-sync-crm-to-phone">帶入右側客戶手機報價單</button>
+          </div>
+
+          <div id="crm-parsed-output" style="border-top:1px solid var(--border-line);padding-top:14px;"></div>
+        </div>
+
+        <div>
+          <div class="phone-frame" aria-label="客戶手機版電子行程報價單預覽">
+            <div class="phone-screen" id="customer-phone-screen">
+              <div class="phone-header">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;opacity:0.88;">
+                  <span>富元旅行社｜羅東鎮公正路 353 號</span>
+                  <span>交觀甲 5968 號</span>
+                </div>
+                <div class="m-tour-title" id="m-preview-title" style="font-size:1.1rem;font-weight:700;margin-top:6px;line-height:1.38;">
+                  日本東北奧入瀨溪・百選溫泉慢旅 5 日
+                </div>
+                <div style="font-size:0.82rem;color:#f3d6bc;margin-top:4px;" id="m-preview-recipient">
+                  致：羅東鎮 王金發大哥夫婦（共 2 位貴賓）
+                </div>
+              </div>
+
+              <div class="elder-bar">
+                <span style="font-size:0.82rem;font-weight:600;color:var(--ink-900);">字體大小：</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="elder-btn" id="btn-elder-mode-toggle" aria-pressed="false">
+                    長輩大字閱讀模式：開啟
+                  </button>
+                  <button type="button" class="elder-btn" id="btn-voice-read" title="國語語音朗讀行程摘要">
+                    語音朗讀
+                  </button>
+                </div>
+              </div>
+
+              <div class="phone-body" id="m-preview-body"></div>
+
+              <div class="phone-footer">
+                <button type="button" class="btn btn-line m-line-cta" id="btn-open-line-confirm" style="width:100%;font-size:0.95rem;padding:12px 16px;">
+                  透過 LINE 官方帳號確認報名／保留名額
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="line-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="line-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 id="line-modal-title" style="margin:0;font-size:1.05rem;color:var(--ink-900);">傳送報名確認訊息至富元旅遊 LINE 官方帳號</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-close-line-modal">關閉</button>
+      </div>
+      <p style="font-size:0.87rem;color:var(--ink-500);margin-top:0;">
+        客戶點擊按鈕後，手機將開啟富元旅行社官方帳號並自動帶入以下確認文字，亦可直接前往公正路 353 號 1 樓門市辦理：
+      </p>
+      <div id="line-modal-message-box" style="background:var(--ok-bg);border:1px solid var(--ok-border);border-radius:var(--radius-md);padding:14px;font-size:0.89rem;line-height:1.65;color:var(--ink-900);margin-bottom:16px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" id="btn-copy-line-msg">複製訊息文字</button>
+        <button type="button" class="btn btn-line" id="btn-simulate-deposit">模擬客戶送出報名（出團收訂 +1）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 富元專屬行程推銷說明書（業務平板展示 & A4 列印存 PDF，完全隱藏內部成本與退佣） -->
+  <div class="modal-backdrop" id="sales-brochure-modal" role="dialog" aria-modal="true" aria-labelledby="brochure-modal-title">
+    <div class="brochure-card">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border-line);">
+        <span style="font-size:0.86rem;color:var(--ink-500);">對客推銷專用版：已自動隱藏所有同業成本、車資攤提與退佣數字，可直接給客戶觀看或列印成 A4 / PDF</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-print-brochure">列印說明書 ／ 另存 PDF</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-close-brochure">關閉視窗</button>
+        </div>
+      </div>
+      <div class="brochure-sheet" id="sales-brochure-content"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

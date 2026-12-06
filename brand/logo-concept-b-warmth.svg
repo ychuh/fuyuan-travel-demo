@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-labelledby="title-b desc-b">
+  <title id="title-b">富元旅遊 Fu Yuan Travel — 提案 B：跨世代親和款（高辨識暖陽圓章）</title>
+  <desc id="desc-b">專為 LINE 官方帳號大頭貼、機場領隊手舉旗與長輩行李吊牌設計的高對比圓形印記，融合珊瑚暖陽橘外環與蘭陽山海微笑波紋。</desc>
+  <defs>
+    <linearGradient id="coralRingB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E46542"/>
+      <stop offset="100%" stop-color="#C44524"/>
+    </linearGradient>
+    <linearGradient id="navyCoreB" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E3352"/>
+      <stop offset="100%" stop-color="#174973"/>
+    </linearGradient>
+    <clipPath id="innerSealClipB">
+      <circle cx="240" cy="194" r="126"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Soft Ivory Backing Circle -->
+  <circle cx="240" cy="194" r="164" fill="#FAF7F2" stroke="#E5DDD0" stroke-width="2"/>
+
+  <!-- High-Visibility Coral Warmth Ring (30m Airport Flag & 40px LINE Avatar Anchor) -->
+  <circle cx="240" cy="194" r="154" fill="url(#coralRingB)"/>
+
+  <!-- 4 Cardinal Compass Notches -->
+  <circle cx="240" cy="47" r="4.2" fill="#FAF7F2"/>
+  <circle cx="240" cy="341" r="4.2" fill="#FAF7F2"/>
+  <circle cx="93" cy="194" r="4.2" fill="#FAF7F2"/>
+  <circle cx="387" cy="194" r="4.2" fill="#FAF7F2"/>
+
+  <!-- Crisp Ivory Separation Ring -->
+  <circle cx="240" cy="194" r="133" fill="#FAF7F2"/>
+
+  <!-- Inner Deep Ocean Seal Core -->
+  <g clip-path="url(#innerSealClipB)">
+    <rect x="110" y="64" width="260" height="260" fill="url(#navyCoreB)"/>
+
+    <!-- Warm Dawn Glow Arc at Top -->
+    <circle cx="240" cy="94" r="36" fill="#E5AC5A" fill-opacity="0.18"/>
+    <path d="M 214 94 C 225 85, 234 88, 240 95 C 246 88, 255 85, 266 94 C 255 92, 246 95, 240 102 C 234 95, 225 92, 214 94 Z"
+          fill="#ECC078"/>
+
+    <!-- Ultra-Legible Large Seal Typography "富元" -->
+    <text x="242" y="206"
+          text-anchor="middle"
+          font-family="'Noto Serif TC Black', 'Noto Serif TC SemiBold', 'Noto Serif TC', serif"
+          font-size="94"
+          font-weight="900"
+          letter-spacing="4"
+          fill="#FAF7F2">富元</text>
+
+    <!-- Smiling Guishan Mountain & Friendly Dual Waves at Bottom of Seal -->
+    <path d="M 110 255 C 154 233, 198 235, 240 249 C 282 263, 326 257, 370 235 L 370 330 L 110 330 Z"
+          fill="#246353"/>
+    <path d="M 110 269 C 160 251, 206 259, 244 269 C 284 279, 328 269, 370 251 L 370 330 L 110 330 Z"
+          fill="#2B7BB9"/>
+    <path d="M 142 281 C 186 268, 222 279, 258 285 C 290 290, 318 283, 344 273"
+          fill="none" stroke="#FAF7F2" stroke-width="5" stroke-linecap="round"/>
+    <text x="241" y="309"
+          text-anchor="middle"
+          font-family="'Noto Sans TC Bold', 'Noto Sans TC', sans-serif"
+          font-size="13.5"
+          font-weight="700"
+          letter-spacing="3.5"
+          fill="#ECC078">1998</text>
+  </g>
+
+  <!-- Inner Seal Gold Rim -->
+  <circle cx="240" cy="194" r="126" fill="none" stroke="#ECC078" stroke-width="2"/>
+
+  <!-- Bottom Friendly High-Contrast Wordmark -->
+  <text class="fy-wordmark" x="243" y="405"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Black', 'Noto Sans TC', 'Microsoft JhengHei UI', sans-serif"
+        font-size="42"
+        font-weight="900"
+        letter-spacing="6"
+        fill="#0F3554">富元旅遊</text>
+
+  <!-- Clear Subtitle Pill for Cross-Generational Recognition -->
+  <rect x="116" y="422" width="248" height="30" rx="15" fill="#C94A29"/>
+  <text x="240" y="442"
+        text-anchor="middle"
+        font-family="'Noto Sans TC Medium', 'Noto Sans TC', sans-serif"
+        font-size="13.5"
+        font-weight="700"
+        letter-spacing="1.8"
+        fill="#FAF7F2">羅東起家 · 跨世代安心慢旅</text>
+</svg>

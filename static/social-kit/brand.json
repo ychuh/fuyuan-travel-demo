@@ -1,0 +1,20 @@
+{
+  "name": "富元旅行社有限公司",
+  "short_name": "富元旅行社",
+  "phone": "03-961-6980",
+  "address": "宜蘭縣羅東鎮公正路353號1樓",
+  "line_url": "https://page.line.me/rcl4844i",
+  "tagline": "誠信第一、服務第一、品質第一",
+  "colors": {
+    "navy": "#18364A",
+    "gold": "#BC945B",
+    "cream": "#F7F4ED"
+  },
+  "design_status": "暫定設計，非官方CIS；尚無正式Logo，不自行仿造",
+  "source_urls": [
+    "https://page.line.me/rcl4844i",
+    "https://admin.taiwan.net.tw/BusinessInfo/Insurance?a=220&id=596800&p=50"
+  ],
+  "english_registered_name": "FUHYUAN TRAVEL SERVICE CO.",
+  "logo_status": "未取得官方原檔；暫用公司文字，不使用概念圖中的示意標誌或 QR code"
+}
