@@ -1280,6 +1280,14 @@
       "annual_target_twd": 5000000,
       "target_achievement_pct": 115.2
     },
+    "social_summary": {
+      "total_posts": 5,
+      "total_reach": 12130,
+      "total_saves": 236,
+      "total_conversions": 0,
+      "needs_7day_metrics": 1,
+      "pending_family_approval": 1
+    },
     "active_tours_preview": [
       {
         "id": 1,
@@ -1314,7 +1322,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "已收訂 20 人超過 16 人門檻確定出團，由哥哥隨團服務並結算別府與福岡合作退佣。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 20,
         "orders_count": 2,
         "remaining_to_min": 0,
@@ -1409,7 +1417,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已報名 16 人確定出發，尚餘 8 個名額開放官網報名。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 16,
         "orders_count": 1,
         "remaining_to_min": 0,
@@ -1481,7 +1489,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 10 人（差 2 人成團），享早鳥優惠價每人 NT$ 39,800（原價 NT$ 43,800）。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 10,
         "orders_count": 1,
         "remaining_to_min": 2,
@@ -1565,7 +1573,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 14 人，差 2 人即達 16 人出團門檻，已同步顯示於官網梯次表。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 14,
         "orders_count": 2,
         "remaining_to_min": 2,
@@ -1660,7 +1668,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "併入上游可樂旅遊保證出團梯次，每客實賺同業退佣 3,100 元；團員刷卡請轉由上游大盤代刷以免扣損 2% 手續費。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 2,
         "orders_count": 1,
         "remaining_to_min": 0,
@@ -1732,7 +1740,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "陳雅婷小姐家族包團 8 人，全數安排洋室雙床房、2 位不吃牛。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 8,
         "orders_count": 1,
         "remaining_to_min": 0,
@@ -1872,7 +1880,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，全程不進免稅購物站。",
         "flights_json": "[{\"segment\": \"去程\", \"airline_flight\": \"星宇航空 JX860 或 長榮航空 BR138 [依開票梯次確認]\", \"schedule\": \"桃園國際機場 (TPE) 09:30 → 函館國際機場 (HKD) 14:10\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}, {\"segment\": \"回程\", \"airline_flight\": \"星宇航空 JX851 或 長榮航空 BR115 [依開票梯次確認]\", \"schedule\": \"新千歲國際機場 (CTS) 15:20 → 桃園國際機場 (TPE) 19:05\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}]",
         "highlights_json": "[\"函館進、新千歲出雙航點順走不拉回頭車\", \"函館山百萬夜景纜車與洞爺湖面溫泉名宿\", \"小樽運河紅磚倉庫午茶與北海道三大螃蟹饗宴\"]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [
           {
             "segment": "去程",
@@ -2012,7 +2020,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿 6 人可升級九人座專屬小包團。",
         "flights_json": "[{\"segment\": \"去程\", \"airline_flight\": \"長榮航空 BR198 或 星宇航空 JX800 [依開票梯次確認]\", \"schedule\": \"桃園國際機場 (TPE) 08:50 → 東京成田國際機場 (NRT) 13:15\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}, {\"segment\": \"回程\", \"airline_flight\": \"長榮航空 BR197 或 星宇航空 JX801 [依開票梯次確認]\", \"schedule\": \"東京成田國際機場 (NRT) 14:15 → 桃園國際機場 (TPE) 17:05\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}]",
         "highlights_json": "[\"富士山河口湖畔絕景展望與大石公園四季花海\", \"箱根蘆之湖海賊觀光船與溫泉會席晚宴\", \"東京都心淺草雷門文化漫步與舒適連泊\"]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [
           {
             "segment": "去程",
@@ -2152,7 +2160,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，依法投保履約與責任保險。",
         "flights_json": "[{\"segment\": \"去程\", \"airline_flight\": \"中華航空 CI154 或 星宇航空 JX838 [依開票梯次確認]\", \"schedule\": \"桃園國際機場 (TPE) 07:35 → 名古屋中部國際機場 (NGO) 11:05\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}, {\"segment\": \"回程\", \"airline_flight\": \"中華航空 CI155 或 星宇航空 JX839 [依開票梯次確認]\", \"schedule\": \"名古屋中部國際機場 (NGO) 12:05 → 桃園國際機場 (TPE) 14:40\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}]",
         "highlights_json": "[\"世界文化遺產白川鄉合掌村童話聚落深度停留\", \"飛驒高山三之町古街與A5飛驒牛旬味料理\", \"升等入住下呂或奧飛驒露天溫泉飯店（優先洋室雙床房）\"]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [
           {
             "segment": "去程",
@@ -2292,7 +2300,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿 6 人可微包團、滿 16 人標準成團。",
         "flights_json": "[{\"segment\": \"去程\", \"airline_flight\": \"星宇航空 JX846 或 中華航空 CI194 [依開票梯次確認]\", \"schedule\": \"桃園國際機場 (TPE) 07:45 → 熊本阿蘇機場 (KMJ) 11:00\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}, {\"segment\": \"回程\", \"airline_flight\": \"星宇航空 JX847 或 中華航空 CI195 [依開票梯次確認]\", \"schedule\": \"福岡／熊本國際機場 12:15 → 桃園國際機場 (TPE) 13:50\", \"baggage\": \"託運行李 23kg × 1 件＋手提 7kg\"}]",
         "highlights_json": "[\"熊本城黑瓦天守閣與阿蘇草千里遼闊草原漫步\", \"黑川溫泉與由布院金鱗湖雙名湯連泊款待\", \"宜蘭羅東公正路一樓門市專車直達桃園機場接送\"]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [
           {
             "segment": "去程",
@@ -2432,7 +2440,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿額保證出團。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -2542,7 +2550,7 @@
         "co_op_disclosure": "同業聯營／代售合規揭露：本路線為精選大型同業保證出團梯次（2人即可參團），由富元旅行社依法簽訂國外旅遊定型化契約並辦理行前證件檢核與責任保險。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -2665,7 +2673,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿額保證出團。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -2788,7 +2796,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿額保證出團。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -2911,7 +2919,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿額保證出團。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -3034,7 +3042,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿額保證出團。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -3157,7 +3165,7 @@
         "co_op_disclosure": "出團屬性揭露：富元旅行社有限公司（交觀甲第 5968 號）自組企劃團體，滿額保證出團。",
         "flights_json": "[]",
         "highlights_json": "[]",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "flights": [],
         "highlights": [],
         "daily_plan": [
@@ -3263,8 +3271,8 @@
         "highlights_meals_hotel": "函館山纜車、小樽運河午茶、三大螃蟹晚宴、不進免稅購物站",
         "seat_status": "可售／收訂中",
         "adopted_itn_id": null,
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 1,
@@ -3283,8 +3291,8 @@
         "highlights_meals_hotel": "白川鄉合掌村、高山三町古街、1 晚溫泉飯店、含飛驒牛風味餐",
         "seat_status": "可售／熱銷收客中",
         "adopted_itn_id": null,
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 2,
@@ -3303,8 +3311,8 @@
         "highlights_meals_hotel": "國寶犬山城下町、白川鄉展望台、名古屋市區連泊 2 晚",
         "seat_status": "可售／保證出團梯次",
         "adopted_itn_id": null,
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 3,
@@ -3323,8 +3331,8 @@
         "highlights_meals_hotel": "全程無自理餐、升等兩晚百選溫泉飯店、庄川峽雪見遊船",
         "seat_status": "尚餘 6 席",
         "adopted_itn_id": null,
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53"
       }
     ]
   },
@@ -3364,7 +3372,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "已收訂 20 人超過 16 人門檻確定出團，由哥哥隨團服務並結算別府與福岡合作退佣。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 20,
         "orders_count": 2,
         "remaining_to_min": 0,
@@ -3459,7 +3467,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已報名 16 人確定出發，尚餘 8 個名額開放官網報名。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 16,
         "orders_count": 1,
         "remaining_to_min": 0,
@@ -3531,7 +3539,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 10 人（差 2 人成團），享早鳥優惠價每人 NT$ 39,800（原價 NT$ 43,800）。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 10,
         "orders_count": 1,
         "remaining_to_min": 2,
@@ -3615,7 +3623,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 14 人，差 2 人即達 16 人出團門檻，已同步顯示於官網梯次表。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 14,
         "orders_count": 2,
         "remaining_to_min": 2,
@@ -3710,7 +3718,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "併入上游可樂旅遊保證出團梯次，每客實賺同業退佣 3,100 元；團員刷卡請轉由上游大盤代刷以免扣損 2% 手續費。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 2,
         "orders_count": 1,
         "remaining_to_min": 0,
@@ -3782,7 +3790,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "陳雅婷小姐家族包團 8 人，全數安排洋室雙床房、2 位不吃牛。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "current_pax": 8,
         "orders_count": 1,
         "remaining_to_min": 0,
@@ -4161,7 +4169,7 @@
         "source": "歷年參團旅客檔",
         "total_spent": 189000,
         "notes": "疫情前曾參加金廈與日本賞楓團，僅留手機號碼尚未綁定官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***653",
         "passport_no_masked": "311***298",
         "national_id": "",
@@ -4186,7 +4194,7 @@
         "source": "羅東門市老主顧",
         "total_spent": 295000,
         "notes": "早年曾委託門市代辦全家護照與九州旅遊，本人護照剩約兩個月到期，尚未加官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***874",
         "passport_no_masked": "308***739",
         "national_id": "",
@@ -4211,7 +4219,7 @@
         "source": "羅東門市歷史機票檔",
         "total_spent": 156000,
         "notes": "連續三年來羅東公正路門市開立長榮日本線機票，尚未加入官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***316",
         "passport_no_masked": "312***518",
         "national_id": "",
@@ -4236,7 +4244,7 @@
         "source": "歷年公會名冊",
         "total_spent": 428000,
         "notes": "曾隨五金公會參加北陸與花東考察團，留有手機號碼但尚未綁定官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***492",
         "passport_no_masked": "307***204",
         "national_id": "",
@@ -4261,7 +4269,7 @@
         "source": "負責人公會人脈",
         "total_spent": 816000,
         "notes": "預計下週二由負責人攜帶四國道後溫泉 A、B 雙方案報價單前往公會簡報。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***609",
         "passport_no_masked": "310***891",
         "national_id": "",
@@ -4286,7 +4294,7 @@
         "source": "官網預約轉門市收件",
         "total_spent": 19800,
         "notes": "接孩子放學順路來店辦理全家護照，並洽詢暑假東京傳統航空同業票價。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***530",
         "passport_no_masked": "未建檔",
         "national_id": "",
@@ -4311,7 +4319,7 @@
         "source": "羅東門市臨櫃",
         "total_spent": 268000,
         "notes": "午休過馬路至一樓門市送辦護照，正召集校內同事參加東北溫泉團。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***742",
         "passport_no_masked": "309***512",
         "national_id": "",
@@ -4336,7 +4344,7 @@
         "source": "羅東門市老主顧",
         "total_spent": 524000,
         "notes": "護照已過期，約定本週三走來公正路353號一樓門市換發。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G20***118",
         "passport_no_masked": "306***085",
         "national_id": "",
@@ -4361,7 +4369,7 @@
         "source": "官網詢價報名",
         "total_spent": 366400,
         "notes": "家族8人報名北陸小包團，肯定羅東到府接送桃園機場的便利性。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***905",
         "passport_no_masked": "315***014",
         "national_id": "",
@@ -4386,7 +4394,7 @@
         "source": "負責人公會人脈",
         "total_spent": 685000,
         "notes": "長年合作的公會幹部，本人護照效期剩約三個月，已提醒一併送門市辦理換發。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***381",
         "passport_no_masked": "308***920",
         "national_id": "",
@@ -4394,6 +4402,53 @@
         "passport_days_left": 92,
         "passport_alert_level": "critical_6m",
         "passport_alert_label": "不足6個月（剩 92 天）"
+      }
+    ]
+  },
+  "customer_trip_notes": {
+    "ok": true,
+    "items": [
+      {
+        "id": 3,
+        "customer_id": 3,
+        "customer_name": "簡淑惠（五結鄉農會福委）",
+        "tour_code": "FY-HKR-03",
+        "tour_name": "北陸立山黑部合掌村五日",
+        "guide_name": "陳導遊（哥哥・日本線領隊）",
+        "preference_tags": "農會社團,喜愛手作伴手禮,早鳥揪團核心",
+        "dietary_note": "無特殊禁忌（全團喜愛和菓子與抹茶點心）",
+        "room_note": "標準雙床房（同團姊妹需安排相鄰房）",
+        "mobility_note": "行動自如，喜歡古街自由拍照時間",
+        "trip_feedback": "返台後在五結親友群組大力推薦，可列為下季熟客問候優先對象。",
+        "recorded_at": "2026-12-07 06:53"
+      },
+      {
+        "id": 2,
+        "customer_id": 2,
+        "customer_name": "陳雅惠（孝親小包團聯絡人）",
+        "tour_code": "FY-THK-02",
+        "tour_name": "日本東北奧入瀨十和田湖五日",
+        "guide_name": "陳導遊（哥哥・日本線領隊）",
+        "preference_tags": "孝親小包團,重視照片回憶,羅東專車接送",
+        "dietary_note": "長輩早齋（同行 2 位長輩早餐純素）",
+        "room_note": "兩間鄰近洋室雙床房（要靜音高樓層）",
+        "mobility_note": "父親膝蓋不便，景區優先安排平坦動線",
+        "trip_feedback": "特別稱讚羅東高中對面專車接送省去長輩轉車辛苦，希望下次能幫母親安排九州慢旅。",
+        "recorded_at": "2026-12-07 06:53"
+      },
+      {
+        "id": 1,
+        "customer_id": 1,
+        "customer_name": "林正雄（羅東商業公會常務理事）",
+        "tour_code": "FY-KYU-01",
+        "tour_name": "九州由布院別府溫泉五日",
+        "guide_name": "陳導遊（哥哥・日本線領隊）",
+        "preference_tags": "日本溫泉,公會主揪,晚宴喜愛清酒",
+        "dietary_note": "少油少鹽，不吃生冷刺身（改炙燒或熟食）",
+        "room_note": "指定洋室雙床房・靠近電梯",
+        "mobility_note": "上下遊覽車需低階，步行節奏平緩即可",
+        "trip_feedback": "對由布院溫泉飯店與哥哥隨團講解非常滿意，回國後已口頭詢問明年春季北陸公會考察團。",
+        "recorded_at": "2026-12-07 06:53"
       }
     ]
   },
@@ -4412,7 +4467,7 @@
         "status": "待回覆",
         "messages_json": "[{\"role\": \"customer\", \"sender\": \"黃冠宇\", \"time\": \"今天 11:42\", \"text\": \"富元您好，剛在網站看到羅東門市提供護照換發專人代辦（成人每本實收 1,700 元，免請假跑台北領務局），我們一家四口週五下午過去公正路門市送件可以嗎？\"}, {\"role\": \"customer\", \"sender\": \"黃冠宇\", \"time\": \"今天 11:44\", \"text\": \"也想請教 7 月初東京自由行 4 張華航或長榮機票，請你們甲種旅行社代訂同業票價與一天富士山包車大概多少預算？\"}]",
         "converted_order_info": "",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "messages": [
           {
             "role": "customer",
@@ -4442,7 +4497,7 @@
         "status": "待回覆",
         "messages_json": "[{\"role\": \"customer\", \"sender\": \"林孟璇\", \"time\": \"今天 10:15\", \"text\": \"您好，在富元官網看到你們有 6 人成行、包含羅東專車接送桃園機場的日本東北溫泉小包團。我們一家 7 口（父母 70 歲膝蓋不便、不吃牛）想詢問下個月出發梯次。\"}, {\"role\": \"customer\", \"sender\": \"林孟璇\", \"time\": \"今天 10:17\", \"text\": \"另外父母的護照效期剩不到半年，請問可以直接送去羅東高中正對面一樓門市請你們代辦換發嗎？\"}]",
         "converted_order_info": "",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "messages": [
           {
             "role": "customer",
@@ -4472,7 +4527,7 @@
         "status": "已回覆跟進",
         "messages_json": "[{\"role\": \"customer\", \"sender\": \"藍秀琴\", \"time\": \"今天 09:28\", \"text\": \"請問官網公告的日本東北奧入瀨十和田湖五日團（目前報名 14 人、差 2 人成團），我們家政班有 4 位姊妹想報名，還有名額嗎？\"}, {\"role\": \"staff\", \"sender\": \"OP 行政專員\", \"time\": \"今天 09:35\", \"text\": \"藍大姐早安，目前還有保留名額，4 位報名即可跨越 16 人門檻確定出團，並包含羅東高中對面富元門市來回桃園機場專車接送。請提供 4 位姓名與聯絡電話，我們立即為您保留機位。\"}]",
         "converted_order_info": "",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "messages": [
           {
             "role": "customer",
@@ -4586,7 +4641,7 @@
         "notes": "含兩位 73 歲長輩與兩位國小學童，指定羅東專車往返桃園機場與全程洋室雙床房。",
         "status": "已派員簡報",
         "created_at": "2026-12-06",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 1,
@@ -4601,8 +4656,8 @@
         "need_briefing": 1,
         "notes": "希望安排熊本城與由布院百選溫泉宿，需請負責人攜帶 A/B 雙方案報價單至公會理監事會現場簡報。",
         "status": "待聯繫報價",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53"
       }
     ]
   },
@@ -4642,7 +4697,7 @@
         "layout_code": "L01",
         "filter_code": "F03",
         "is_confirmed_product": 1,
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "carousel_slides": [
           {
             "heading": "同樣去日本五天，價差八千元差在哪裡",
@@ -4704,7 +4759,7 @@
         "layout_code": "L01",
         "filter_code": "F01",
         "is_confirmed_product": 1,
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "carousel_slides": [
           {
             "heading": "每週五誠信公開：差 2 位即確定出團",
@@ -4766,7 +4821,7 @@
         "layout_code": "L04",
         "filter_code": "F02",
         "is_confirmed_product": 1,
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "carousel_slides": [
           {
             "heading": "宜蘭人搭早班機最常遇到的三個難題",
@@ -4828,7 +4883,7 @@
         "layout_code": "L03",
         "filter_code": "F04",
         "is_confirmed_product": 1,
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "carousel_slides": [
           {
             "heading": "帶父母遊日本東北：不必扛行李轉搭客運",
@@ -4890,7 +4945,7 @@
         "layout_code": "L02",
         "filter_code": "F05",
         "is_confirmed_product": 1,
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "carousel_slides": [
           {
             "heading": "出國前必查：護照效期滿六個月了嗎",
@@ -5099,7 +5154,7 @@
         "source": "羅東門市老主顧",
         "total_spent": 524000,
         "notes": "護照已過期，約定本週三走來公正路353號一樓門市換發。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G20***118",
         "passport_no_masked": "306***085",
         "national_id": "",
@@ -5125,7 +5180,7 @@
         "source": "負責人公會人脈",
         "total_spent": 685000,
         "notes": "長年合作的公會幹部，本人護照效期剩約三個月，已提醒一併送門市辦理換發。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***381",
         "passport_no_masked": "308***920",
         "national_id": "",
@@ -5151,7 +5206,7 @@
         "source": "羅東門市臨櫃",
         "total_spent": 268000,
         "notes": "午休過馬路至一樓門市送辦護照，正召集校內同事參加東北溫泉團。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***742",
         "passport_no_masked": "309***512",
         "national_id": "",
@@ -5179,7 +5234,7 @@
         "source": "負責人公會人脈",
         "total_spent": 816000,
         "notes": "預計下週二由負責人攜帶四國道後溫泉 A、B 雙方案報價單前往公會簡報。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***609",
         "passport_no_masked": "310***891",
         "national_id": "",
@@ -5205,7 +5260,7 @@
         "source": "負責人公會人脈",
         "total_spent": 685000,
         "notes": "長年合作的公會幹部，本人護照效期剩約三個月，已提醒一併送門市辦理換發。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***381",
         "passport_no_masked": "308***920",
         "national_id": "",
@@ -5231,7 +5286,7 @@
         "source": "羅東門市老主顧",
         "total_spent": 524000,
         "notes": "護照已過期，約定本週三走來公正路353號一樓門市換發。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G20***118",
         "passport_no_masked": "306***085",
         "national_id": "",
@@ -5257,7 +5312,7 @@
         "source": "官網詢價報名",
         "total_spent": 366400,
         "notes": "家族8人報名北陸小包團，肯定羅東到府接送桃園機場的便利性。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***905",
         "passport_no_masked": "315***014",
         "national_id": "",
@@ -5283,7 +5338,7 @@
         "source": "羅東門市臨櫃",
         "total_spent": 268000,
         "notes": "午休過馬路至一樓門市送辦護照，正召集校內同事參加東北溫泉團。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***742",
         "passport_no_masked": "309***512",
         "national_id": "",
@@ -5309,7 +5364,7 @@
         "source": "官網預約轉門市收件",
         "total_spent": 19800,
         "notes": "接孩子放學順路來店辦理全家護照，並洽詢暑假東京傳統航空同業票價。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***530",
         "passport_no_masked": "未建檔",
         "national_id": "",
@@ -5337,7 +5392,7 @@
         "source": "歷年公會名冊",
         "total_spent": 428000,
         "notes": "曾隨五金公會參加北陸與花東考察團，留有手機號碼但尚未綁定官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***492",
         "passport_no_masked": "307***204",
         "national_id": "",
@@ -5367,7 +5422,7 @@
         "source": "羅東門市老主顧",
         "total_spent": 295000,
         "notes": "早年曾委託門市代辦全家護照與九州旅遊，本人護照剩約兩個月到期，尚未加官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G12***874",
         "passport_no_masked": "308***739",
         "national_id": "",
@@ -5397,7 +5452,7 @@
         "source": "歷年參團旅客檔",
         "total_spent": 189000,
         "notes": "疫情前曾參加金廈與日本賞楓團，僅留手機號碼尚未綁定官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***653",
         "passport_no_masked": "311***298",
         "national_id": "",
@@ -5427,7 +5482,7 @@
         "source": "羅東門市歷史機票檔",
         "total_spent": 156000,
         "notes": "連續三年來羅東公正路門市開立長榮日本線機票，尚未加入官方 LINE。",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "id_number_masked": "G22***316",
         "passport_no_masked": "312***518",
         "national_id": "",
@@ -5453,7 +5508,7 @@
     "items": [
       {
         "id": 3,
-        "share_token": "ejrarPV1w5671XiUH5Hhtsgo",
+        "share_token": "FPkjdsLPCVT20uW-e21X6WzZ",
         "guide_code": "FY-KYU-VIP05",
         "guide_tier": "VIP_WEB",
         "title": "九州由布院・別府溫泉與柳川遊船孝親慢旅五日（孝親小包團貴賓隨身手冊）",
@@ -5465,13 +5520,13 @@
         "is_active": 1,
         "view_count": 28,
         "created_by": "陳領隊（領隊導遊）",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19",
-        "share_url": "/guide/ejrarPV1w5671XiUH5Hhtsgo"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53",
+        "share_url": "/guide/FPkjdsLPCVT20uW-e21X6WzZ"
       },
       {
         "id": 2,
-        "share_token": "5ZUcyjreufTahPlO7YDHxbmJ",
+        "share_token": "WEtsW57Hxjvf_DE1LIYSzVxz",
         "guide_code": "FY-2026-JPW17",
         "guide_tier": "VIP_WEB",
         "title": "2026 日本冬季行程｜17 天深度之旅（名古屋進・新千歲出 VIP 客製隨身手冊）",
@@ -5483,13 +5538,13 @@
         "is_active": 1,
         "view_count": 44,
         "created_by": "管理員（老闆・爸爸・哥哥）",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19",
-        "share_url": "/guide/5ZUcyjreufTahPlO7YDHxbmJ"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53",
+        "share_url": "/guide/WEtsW57Hxjvf_DE1LIYSzVxz"
       },
       {
         "id": 1,
-        "share_token": "xUeiOsqM3ovUOfjdMnSH3vBB",
+        "share_token": "vKpz1CYIujPAnqsD8ZoXtdb1",
         "guide_code": "GDE-LITE-NGOCTS",
         "guide_tier": "LITE_PDF",
         "title": "名古屋進・北海道新千歲出 航點交通美食與入境乾貨指南（2-3頁散客贈品示範）",
@@ -5501,9 +5556,9 @@
         "is_active": 1,
         "view_count": 12,
         "created_by": "林專員（團務行政 OP）",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19",
-        "share_url": "/guide/xUeiOsqM3ovUOfjdMnSH3vBB"
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53",
+        "share_url": "/guide/vKpz1CYIujPAnqsD8ZoXtdb1"
       }
     ],
     "destinations": [
@@ -5554,7 +5609,7 @@
     "items": [
       {
         "id": 1,
-        "share_token": "mwaG13EUlbgImd2AY9KtqA-j",
+        "share_token": "0dwCIcsLxcpzsSp60h80aMwd",
         "album_code": "ALB-KYU-2026",
         "tour_id": 1,
         "tour_code": "FY-KYU-01",
@@ -5567,9 +5622,9 @@
         "is_active": 1,
         "view_count": 19,
         "created_by": "陳領隊（領隊導遊）",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19",
-        "share_url": "/album/mwaG13EUlbgImd2AY9KtqA-j",
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53",
+        "share_url": "/album/0dwCIcsLxcpzsSp60h80aMwd",
         "groups": [
           {
             "key": "ALL",
@@ -5607,7 +5662,7 @@
     "items": [
       {
         "id": 2,
-        "share_token": "55sQ65kSj57V1k8aasYI1Y76",
+        "share_token": "KtVp6CL_k_bODn5IazxRbpZV",
         "contract_no": "CTR-2026-002",
         "tour_id": 1,
         "order_id": 1,
@@ -5630,13 +5685,13 @@
         "is_active": 1,
         "created_by": "管理員（老闆・爸爸・哥哥）",
         "created_at": "2026-12-01",
-        "updated_at": "2026-12-07 06:19",
+        "updated_at": "2026-12-07 06:53",
         "has_signature": true,
-        "share_url": "/contract/55sQ65kSj57V1k8aasYI1Y76"
+        "share_url": "/contract/KtVp6CL_k_bODn5IazxRbpZV"
       },
       {
         "id": 1,
-        "share_token": "3vGnfcM_5UVP1IN-ADxWgIPD",
+        "share_token": "JsoB1EHneeOkw3CI53FF5v6B",
         "contract_no": "CTR-2026-001",
         "tour_id": 2,
         "order_id": 3,
@@ -5658,10 +5713,10 @@
         "signed_at": "",
         "is_active": 1,
         "created_by": "林專員（團務行政 OP）",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19",
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53",
         "has_signature": false,
-        "share_url": "/contract/3vGnfcM_5UVP1IN-ADxWgIPD"
+        "share_url": "/contract/JsoB1EHneeOkw3CI53FF5v6B"
       }
     ]
   },
@@ -5685,7 +5740,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "廣告月 30,000 元＋熟客介紹與公會拜訪月 15,000 元。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 25,
@@ -5702,7 +5757,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "含1樓店租 30,000 元及各項法定營運管銷 25,500 元。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 24,
@@ -5719,7 +5774,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "公司固定津貼 15,000 元＋帶團收入（250元/人/天），哥哥本月總收入達 60,000 元。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 23,
@@ -5736,7 +5791,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "資深OP月均 61,500 元＋會計新人月均 41,000 元（全年合計 1,230,000 元）。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 22,
@@ -5753,7 +5808,7 @@
         "settlement_status": "導遊帶回現鈔入庫",
         "handler": "哥哥（導遊兼IT）",
         "notes": "日圓 240,000 x 匯率 0.215 = 新台幣 51,600 元。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 21,
@@ -5770,7 +5825,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "散客機票與包車代訂退佣實收。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 20,
@@ -5787,7 +5842,7 @@
         "settlement_status": "已入帳結清",
         "handler": "OP兼行政",
         "notes": "扣除代收規費後之純服務費收入。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 19,
@@ -5804,7 +5859,7 @@
         "settlement_status": "已入帳結清",
         "handler": "OP兼行政",
         "notes": "保單名冊已交予隨團領隊。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 18,
@@ -5821,7 +5876,7 @@
         "settlement_status": "已入帳結清",
         "handler": "OP兼行政",
         "notes": "含去程羅東門市集合與回程桃機接機。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 17,
@@ -5838,7 +5893,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "按匯率 0.215 結匯支付日本地接款。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 16,
@@ -5855,7 +5910,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "全員團體機票開立完畢。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 15,
@@ -5872,7 +5927,7 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "8人家庭小包團尾款結清。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 14,
@@ -5889,7 +5944,87 @@
         "settlement_status": "已入帳結清",
         "handler": "會計兼OP",
         "notes": "匯入台灣企銀羅東分行公司帳戶。",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
+      }
+    ],
+    "tour_payments_summary": [
+      {
+        "tour_id": 1,
+        "tour_code": "FY-KYU-01",
+        "tour_name": "【羅東商業公會與鄉親】九州由布院別府溫泉五日",
+        "departure_date": "2026-12-25",
+        "operation_mode": "自組團體",
+        "tour_status": "已成團保證出發",
+        "order_count": 2,
+        "total_pax": 20,
+        "total_receivable": 836000,
+        "total_received": 836000,
+        "balance_due": 0
+      },
+      {
+        "tour_id": 4,
+        "tour_code": "FY-DAD-04",
+        "tour_name": "【熟齡固定出發】越南峴港巴拿山會安五星海濱慢旅五日",
+        "departure_date": "2027-01-03",
+        "operation_mode": "自組團體",
+        "tour_status": "已成團保證出發",
+        "order_count": 1,
+        "total_pax": 16,
+        "total_receivable": 540800,
+        "total_received": 160000,
+        "balance_due": 380800
+      },
+      {
+        "tour_id": 6,
+        "tour_code": "FY-KMM-06",
+        "tour_name": "【早鳥成團招募】熊本阿蘇草千里・黑川由布院雙溫泉五日",
+        "departure_date": "2027-01-06",
+        "operation_mode": "自組團體",
+        "tour_status": "差少數成團",
+        "order_count": 1,
+        "total_pax": 10,
+        "total_receivable": 398000,
+        "total_received": 150000,
+        "balance_due": 248000
+      },
+      {
+        "tour_id": 2,
+        "tour_code": "FY-THK-02",
+        "tour_name": "【羅東高中教職員與親友】日本東北奧入瀨十和田湖溫泉五日",
+        "departure_date": "2027-01-12",
+        "operation_mode": "自組團體",
+        "tour_status": "差少數成團",
+        "order_count": 2,
+        "total_pax": 14,
+        "total_receivable": 655200,
+        "total_received": 210000,
+        "balance_due": 445200
+      },
+      {
+        "tour_id": 5,
+        "tour_code": "FY-CO-HOK05",
+        "tour_name": "【同業併團參團】北海道鄂霍次克破冰船層雲峽溫泉五日",
+        "departure_date": "2027-01-18",
+        "operation_mode": "同業併團參團",
+        "tour_status": "已成團保證出發",
+        "order_count": 1,
+        "total_pax": 2,
+        "total_receivable": 77800,
+        "total_received": 77800,
+        "balance_due": 0
+      },
+      {
+        "tour_id": 3,
+        "tour_code": "FY-HKR-03",
+        "tour_name": "【6人成行家庭私旅】北陸金澤兼六園合掌村加賀溫泉五日",
+        "departure_date": "2027-01-28",
+        "operation_mode": "自組團體",
+        "tour_status": "已成團保證出發",
+        "order_count": 1,
+        "total_pax": 8,
+        "total_receivable": 366400,
+        "total_received": 366400,
+        "balance_due": 0
       }
     ],
     "filtered_pnl": {
@@ -5968,7 +6103,7 @@
         "monthly_total": 0,
         "accounting_category": "聘僱員工薪資與勞健保",
         "description": "負責人本人固定薪資為 0，直接享有公司扣除全數員工薪資與管銷後之稅前淨利潤。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 2,
@@ -5981,7 +6116,7 @@
         "monthly_total": 61500,
         "accounting_category": "聘僱員工薪資與勞健保",
         "description": "月薪 45,000 元、保障 14 個月（年薪 630,000 元，年終月攤提 7,500 元）＋雇主負擔勞健保與 6% 勞退月 9,000 元（年固定成本 738,000 元）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 3,
@@ -5994,7 +6129,7 @@
         "monthly_total": 41000,
         "accounting_category": "聘僱員工薪資與勞健保",
         "description": "月薪 30,000 元、保障 14 個月（年薪 420,000 元，年終月攤提 5,000 元）＋雇主負擔勞健保與 6% 勞退月 6,000 元（年固定成本 492,000 元）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 4,
@@ -6007,7 +6142,7 @@
         "monthly_total": 15000,
         "accounting_category": "哥哥導遊兼IT薪資津貼",
         "description": "公司按月給付網站與 ERP 維護固定津貼 15,000 元（年 180,000 元）；另依帶團計酬：日本線領隊兼導遊 250 元/人/天、純領隊 100 元/人/天（月帶 2 團日本團即穩定突破 5.5 萬元月收）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 5,
@@ -6020,7 +6155,7 @@
         "monthly_total": 55500,
         "accounting_category": "羅東門市營運管銷",
         "description": "1樓店面房租月 30,000 元（年 360,000 元）＋水電電信 6,500、甲種履約險與公會品保年費 8,500、記帳士 5,000、網域與 LINE 月費 5,500（年共 666,000 元）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 6,
@@ -6033,7 +6168,7 @@
         "monthly_total": 45000,
         "accounting_category": "社群廣告與行銷費",
         "description": "宜蘭在地廣告月 30,000 元＋熟客介紹折抵與公會拜訪月 15,000 元（年 540,000 元；全社總固定與行銷開銷月打平門檻為 218,000 元／年 2,616,000 元）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       }
     ],
     "summary": {
@@ -6117,7 +6252,7 @@
         "docs_required": "身分證正本、半年內兩吋白底近照 2 張、舊護照（未過期者須繳回）",
         "sort_order": 10,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 2,
@@ -6133,7 +6268,7 @@
         "docs_required": "戶口名簿正本或近三個月戶籍謄本、法定代理人身分證正本、兩吋白底近照 2 張",
         "sort_order": 20,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 3,
@@ -6149,7 +6284,7 @@
         "docs_required": "同成人／孩童應備文件，請先透過官方 LINE 確認領件日期",
         "sort_order": 30,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 4,
@@ -6165,7 +6300,7 @@
         "docs_required": "效期六個月以上護照正本、身分證正反面影本、兩吋白底彩色近照 1 張",
         "sort_order": 40,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 5,
@@ -6181,7 +6316,7 @@
         "docs_required": "護照資料頁清晰彩色掃描檔、兩吋白底照片電子檔、預計入境日期",
         "sort_order": 50,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 6,
@@ -6197,7 +6332,7 @@
         "docs_required": "旅客護照中英文姓名、預計出發回程日期與航點需求",
         "sort_order": 60,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 7,
@@ -6213,7 +6348,7 @@
         "docs_required": "預計旅遊地區（熊本九州／名古屋北陸／東京河口湖／北海道）、人數與長輩兒童需求",
         "sort_order": 70,
         "is_published": 1,
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       }
     ],
     "backups_count": 14
@@ -6238,7 +6373,7 @@
       },
       {
         "id": 1,
-        "created_at": "2026-12-07 06:19",
+        "created_at": "2026-12-07 06:53",
         "requester_role": "op",
         "requester_name": "資深 OP（外聘員工）",
         "item_ref": "ITN-JP-SHK05",
@@ -6258,7 +6393,7 @@
     "items": [
       {
         "id": 6,
-        "created_at": "2026-12-07 06:19",
+        "created_at": "2026-12-07 06:53",
         "actor_role": "admin",
         "actor_name": "管理員（老闆・爸爸・哥哥）",
         "action_type": "後台登入成功",
@@ -6268,7 +6403,7 @@
       },
       {
         "id": 5,
-        "created_at": "2026-12-07 06:19",
+        "created_at": "2026-12-07 06:53",
         "actor_role": "admin",
         "actor_name": "管理員（哥哥・資訊維護）",
         "action_type": "資料庫加密與快照備份",
@@ -6328,8 +6463,8 @@
         "role": "admin",
         "role_label": "管理員（老闆・爸爸・哥哥）",
         "is_active": 1,
-        "last_login_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19"
+        "last_login_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 2,
@@ -6339,7 +6474,7 @@
         "role_label": "團務行政（OP）",
         "is_active": 1,
         "last_login_at": "",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 3,
@@ -6349,7 +6484,7 @@
         "role_label": "領隊導遊",
         "is_active": 1,
         "last_login_at": "",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 4,
@@ -6359,7 +6494,7 @@
         "role_label": "會計出納",
         "is_active": 1,
         "last_login_at": "",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       {
         "id": 5,
@@ -6369,7 +6504,7 @@
         "role_label": "社群管理",
         "is_active": 1,
         "last_login_at": "",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       }
     ]
   },
@@ -6410,10 +6545,10 @@
         "bound_phone": "0952-664-120",
         "direction": "outbound",
         "msg_type": "contract_link",
-        "content": "【線上旅遊契約簽署通知】游老師您好，日本東北奧入瀨溫泉五日（10位）電子定型化契約已備妥，請點擊下方專屬安全連結檢視條款並於手機螢幕手寫簽名確認：/contract/3vGnfcM_5UVP1IN-ADxWgIPD",
-        "linked_url": "/contract/3vGnfcM_5UVP1IN-ADxWgIPD",
+        "content": "【線上旅遊契約簽署通知】游老師您好，日本東北奧入瀨溫泉五日（10位）電子定型化契約已備妥，請點擊下方專屬安全連結檢視條款並於手機螢幕手寫簽名確認：/contract/JsoB1EHneeOkw3CI53FF5v6B",
+        "linked_url": "/contract/JsoB1EHneeOkw3CI53FF5v6B",
         "delivery_mode": "模擬沙盒即時呈現",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       },
       {
         "id": 4,
@@ -6423,10 +6558,10 @@
         "bound_phone": "0952-664-120",
         "direction": "outbound",
         "msg_type": "guide_link",
-        "content": "【VIP 專屬行前互動隨身手冊】為您附上日本冬季深度隨身手冊範例，可切換雨雪室內備案與地圖定位：/guide/5ZUcyjreufTahPlO7YDHxbmJ",
-        "linked_url": "/guide/5ZUcyjreufTahPlO7YDHxbmJ",
+        "content": "【VIP 專屬行前互動隨身手冊】為您附上日本冬季深度隨身手冊範例，可切換雨雪室內備案與地圖定位：/guide/WEtsW57Hxjvf_DE1LIYSzVxz",
+        "linked_url": "/guide/WEtsW57Hxjvf_DE1LIYSzVxz",
         "delivery_mode": "模擬沙盒即時呈現",
-        "created_at": "2026-12-07 06:19"
+        "created_at": "2026-12-07 06:53"
       }
     ],
     "customers": [
@@ -6517,14 +6652,14 @@
         "contract_no": "CTR-2026-002",
         "customer_name": "林正雄（羅東商業公會常務理事）",
         "status": "已簽署鎖定",
-        "share_url": "/contract/55sQ65kSj57V1k8aasYI1Y76"
+        "share_url": "/contract/KtVp6CL_k_bODn5IazxRbpZV"
       },
       {
         "id": 1,
         "contract_no": "CTR-2026-001",
         "customer_name": "游淑芬老師（羅東高中教職員代表）",
         "status": "待旅客簽署",
-        "share_url": "/contract/3vGnfcM_5UVP1IN-ADxWgIPD"
+        "share_url": "/contract/JsoB1EHneeOkw3CI53FF5v6B"
       }
     ],
     "guides": [
@@ -6532,19 +6667,19 @@
         "id": 3,
         "guide_code": "FY-KYU-VIP05",
         "title": "九州由布院・別府溫泉與柳川遊船孝親慢旅五日（孝親小包團貴賓隨身手冊）",
-        "share_url": "/guide/ejrarPV1w5671XiUH5Hhtsgo"
+        "share_url": "/guide/FPkjdsLPCVT20uW-e21X6WzZ"
       },
       {
         "id": 2,
         "guide_code": "FY-2026-JPW17",
         "title": "2026 日本冬季行程｜17 天深度之旅（名古屋進・新千歲出 VIP 客製隨身手冊）",
-        "share_url": "/guide/5ZUcyjreufTahPlO7YDHxbmJ"
+        "share_url": "/guide/WEtsW57Hxjvf_DE1LIYSzVxz"
       },
       {
         "id": 1,
         "guide_code": "GDE-LITE-NGOCTS",
         "title": "名古屋進・北海道新千歲出 航點交通美食與入境乾貨指南（2-3頁散客贈品示範）",
-        "share_url": "/guide/xUeiOsqM3ovUOfjdMnSH3vBB"
+        "share_url": "/guide/vKpz1CYIujPAnqsD8ZoXtdb1"
       }
     ],
     "webhook_info": {
@@ -6589,7 +6724,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "已收訂 20 人超過 16 人門檻確定出團，由哥哥隨團服務並結算別府與福岡合作退佣。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "orders": [
         {
@@ -6681,7 +6816,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已報名 16 人確定出發，尚餘 8 個名額開放官網報名。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "orders": [
         {
@@ -6747,7 +6882,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 10 人（差 2 人成團），享早鳥優惠價每人 NT$ 39,800（原價 NT$ 43,800）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "orders": [
         {
@@ -6813,7 +6948,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 14 人，差 2 人即達 16 人出團門檻，已同步顯示於官網梯次表。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "orders": [
         {
@@ -6905,7 +7040,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "併入上游可樂旅遊保證出團梯次，每客實賺同業退佣 3,100 元；團員刷卡請轉由上游大盤代刷以免扣損 2% 手續費。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "orders": [
         {
@@ -6971,7 +7106,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "陳雅婷小姐家族包團 8 人，全數安排洋室雙床房、2 位不吃牛。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "orders": [
         {
@@ -7039,7 +7174,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "已收訂 20 人超過 16 人門檻確定出團，由哥哥隨團服務並結算別府與福岡合作退佣。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "items": [
         {
@@ -7056,7 +7191,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "不吃生魚片（熟食可）",
           "photo_consent": 1,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "308***920",
           "passport_no": "308451920",
           "expiry_days_from_return": 70,
@@ -7077,7 +7212,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "無特殊禁忌",
           "photo_consent": 1,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "311***481",
           "passport_no": "311209481",
           "expiry_days_from_return": 958,
@@ -7098,7 +7233,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "無特殊禁忌",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "310***319",
           "passport_no": "310582319",
           "expiry_days_from_return": 738,
@@ -7119,7 +7254,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "需前排座位",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "310***320",
           "passport_no": "310582320",
           "expiry_days_from_return": 143,
@@ -7140,7 +7275,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "不吃牛肉",
           "photo_consent": 1,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "312***105",
           "passport_no": "312847105",
           "expiry_days_from_return": 1398,
@@ -7161,7 +7296,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "不吃牛肉",
           "photo_consent": 1,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "312***106",
           "passport_no": "312847106",
           "expiry_days_from_return": 1398,
@@ -7182,7 +7317,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "無特殊禁忌",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "314***819",
           "passport_no": "314002819",
           "expiry_days_from_return": 1128,
@@ -7203,7 +7338,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "早齋（初一十五全素）",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "313***540",
           "passport_no": "313776540",
           "expiry_days_from_return": 868,
@@ -7253,7 +7388,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已報名 16 人確定出發，尚餘 8 個名額開放官網報名。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "items": [],
       "summary": {
@@ -7298,7 +7433,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 10 人（差 2 人成團），享早鳥優惠價每人 NT$ 39,800（原價 NT$ 43,800）。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "items": [],
       "summary": {
@@ -7343,7 +7478,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "目前已收訂 14 人，差 2 人即達 16 人出團門檻，已同步顯示於官網梯次表。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "items": [
         {
@@ -7360,7 +7495,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "無特殊禁忌",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "309***512",
           "passport_no": "309774512",
           "expiry_days_from_return": 105,
@@ -7381,7 +7516,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "無特殊禁忌",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "309***513",
           "passport_no": "309774513",
           "expiry_days_from_return": 110,
@@ -7402,7 +7537,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "不吃牛肉",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "315***128",
           "passport_no": "315660128",
           "expiry_days_from_return": 1640,
@@ -7423,7 +7558,7 @@
           "room_type": "洋室雙床房 (Twin)",
           "dietary_note": "甲殼類海鮮過敏",
           "photo_consent": 0,
-          "updated_at": "2026-12-07 06:19",
+          "updated_at": "2026-12-07 06:53",
           "passport_no_masked": "316***984",
           "passport_no": "316220984",
           "expiry_days_from_return": 1780,
@@ -7473,7 +7608,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "併入上游可樂旅遊保證出團梯次，每客實賺同業退佣 3,100 元；團員刷卡請轉由上游大盤代刷以免扣損 2% 手續費。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "items": [],
       "summary": {
@@ -7518,7 +7653,7 @@
         "settlement_locked_by": "",
         "settlement_note": "",
         "notes": "陳雅婷小姐家族包團 8 人，全數安排洋室雙床房、2 位不吃牛。",
-        "updated_at": "2026-12-07 06:19"
+        "updated_at": "2026-12-07 06:53"
       },
       "items": [],
       "summary": {
@@ -7588,7 +7723,7 @@
             "settlement_status": "已入帳結清",
             "handler": "會計兼OP",
             "notes": "匯入台灣企銀羅東分行公司帳戶。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           },
           {
             "id": 16,
@@ -7605,7 +7740,7 @@
             "settlement_status": "已入帳結清",
             "handler": "會計兼OP",
             "notes": "全員團體機票開立完畢。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           },
           {
             "id": 17,
@@ -7622,7 +7757,7 @@
             "settlement_status": "已入帳結清",
             "handler": "會計兼OP",
             "notes": "按匯率 0.215 結匯支付日本地接款。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           },
           {
             "id": 18,
@@ -7639,7 +7774,7 @@
             "settlement_status": "已入帳結清",
             "handler": "OP兼行政",
             "notes": "含去程羅東門市集合與回程桃機接機。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           },
           {
             "id": 19,
@@ -7656,7 +7791,7 @@
             "settlement_status": "已入帳結清",
             "handler": "OP兼行政",
             "notes": "保單名冊已交予隨團領隊。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           },
           {
             "id": 22,
@@ -7673,7 +7808,7 @@
             "settlement_status": "導遊帶回現鈔入庫",
             "handler": "哥哥（導遊兼IT）",
             "notes": "日圓 240,000 x 匯率 0.215 = 新台幣 51,600 元。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           }
         ]
       }
@@ -7916,7 +8051,7 @@
             "settlement_status": "已入帳結清",
             "handler": "會計兼OP",
             "notes": "8人家庭小包團尾款結清。",
-            "created_at": "2026-12-07 06:19"
+            "created_at": "2026-12-07 06:53"
           }
         ]
       }
@@ -7927,7 +8062,7 @@
       "ok": true,
       "album": {
         "id": 1,
-        "share_token": "mwaG13EUlbgImd2AY9KtqA-j",
+        "share_token": "0dwCIcsLxcpzsSp60h80aMwd",
         "album_code": "ALB-KYU-2026",
         "tour_id": 1,
         "tour_code": "FY-KYU-01",
@@ -7941,9 +8076,9 @@
         "is_active": 1,
         "view_count": 19,
         "created_by": "陳領隊（領隊導遊）",
-        "created_at": "2026-12-07 06:19",
-        "updated_at": "2026-12-07 06:19",
-        "share_url": "/album/mwaG13EUlbgImd2AY9KtqA-j",
+        "created_at": "2026-12-07 06:53",
+        "updated_at": "2026-12-07 06:53",
+        "share_url": "/album/0dwCIcsLxcpzsSp60h80aMwd",
         "groups": [
           {
             "key": "ALL",
@@ -7984,7 +8119,7 @@
           "has_unconsented_pax": 0,
           "social_safe": 1,
           "imported_to_social": 0,
-          "created_at": "2026-12-07 06:19"
+          "created_at": "2026-12-07 06:53"
         },
         {
           "id": 2,
@@ -8000,7 +8135,7 @@
           "has_unconsented_pax": 0,
           "social_safe": 1,
           "imported_to_social": 0,
-          "created_at": "2026-12-07 06:19"
+          "created_at": "2026-12-07 06:53"
         },
         {
           "id": 3,
@@ -8016,7 +8151,7 @@
           "has_unconsented_pax": 0,
           "social_safe": 1,
           "imported_to_social": 1,
-          "created_at": "2026-12-07 06:19"
+          "created_at": "2026-12-07 06:53"
         },
         {
           "id": 4,
@@ -8032,7 +8167,7 @@
           "has_unconsented_pax": 0,
           "social_safe": 1,
           "imported_to_social": 0,
-          "created_at": "2026-12-07 06:19"
+          "created_at": "2026-12-07 06:53"
         },
         {
           "id": 6,
@@ -8048,7 +8183,7 @@
           "has_unconsented_pax": 0,
           "social_safe": 0,
           "imported_to_social": 0,
-          "created_at": "2026-12-07 06:19"
+          "created_at": "2026-12-07 06:53"
         },
         {
           "id": 5,
@@ -8064,13 +8199,13 @@
           "has_unconsented_pax": 1,
           "social_safe": 0,
           "imported_to_social": 0,
-          "created_at": "2026-12-07 06:19"
+          "created_at": "2026-12-07 06:53"
         }
       ]
     }
   },
   "public_albums": {
-    "mwaG13EUlbgImd2AY9KtqA-j": {
+    "0dwCIcsLxcpzsSp60h80aMwd": {
       "ok": true,
       "album": {
         "album_code": "ALB-KYU-2026",
@@ -8157,7 +8292,7 @@
     }
   },
   "public_guides": {
-    "ejrarPV1w5671XiUH5Hhtsgo": {
+    "FPkjdsLPCVT20uW-e21X6WzZ": {
       "ok": true,
       "guide": {
         "guide_code": "FY-KYU-VIP05",
@@ -8359,7 +8494,7 @@
         "line_official_id": "@rcl4844i"
       }
     },
-    "5ZUcyjreufTahPlO7YDHxbmJ": {
+    "WEtsW57Hxjvf_DE1LIYSzVxz": {
       "ok": true,
       "guide": {
         "guide_code": "FY-2026-JPW17",
@@ -8944,7 +9079,7 @@
         "line_official_id": "@rcl4844i"
       }
     },
-    "xUeiOsqM3ovUOfjdMnSH3vBB": {
+    "vKpz1CYIujPAnqsD8ZoXtdb1": {
       "ok": true,
       "guide": {
         "guide_code": "GDE-LITE-NGOCTS",
@@ -9038,7 +9173,7 @@
     }
   },
   "public_contracts": {
-    "55sQ65kSj57V1k8aasYI1Y76": {
+    "KtVp6CL_k_bODn5IazxRbpZV": {
       "ok": true,
       "contract": {
         "contract_no": "CTR-2026-002",
@@ -9068,7 +9203,7 @@
         "phone": "03-961-6980"
       }
     },
-    "3vGnfcM_5UVP1IN-ADxWgIPD": {
+    "JsoB1EHneeOkw3CI53FF5v6B": {
       "ok": true,
       "contract": {
         "contract_no": "CTR-2026-001",

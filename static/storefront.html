@@ -2,7 +2,13 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F3554" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="富元旅遊" />
+  <link rel="manifest" href="./static/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社 FUHYUAN TRAVEL｜1998 宜蘭羅東創立・日本慢旅與證件機票服務</title>
   <link rel="stylesheet" href="/static/storefront.css" />
 </head>
@@ -359,5 +365,12 @@
   </footer>
 
   <script src="/static/storefront.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./static/sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

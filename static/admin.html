@@ -2,7 +2,13 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F3554" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="富元營運" />
+  <link rel="manifest" href="./static/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社營運與官網上架管理後台｜交觀甲第 5968 號</title>
   <link rel="stylesheet" href="/static/admin.css" />
 </head>
@@ -67,51 +73,32 @@
   </header>
 
   <div class="admin-layout">
-    <!-- 左側簡潔選單（零 Emoji） -->
+    <!-- 左側精簡七大核心選單（零 Emoji） -->
     <aside class="admin-sidebar" aria-label="後台功能選單">
       <button type="button" class="nav-item active" data-sec="overview" onclick="ADM.switchSec('overview')">
         <span>營運總覽</span>
       </button>
       <button type="button" class="nav-item" data-sec="itineraries" onclick="ADM.switchSec('itineraries')">
-        <span>行程與開團四階段</span>
+        <span>開團／代開團</span>
         <span class="nav-count" id="navCntItn">0</span>
       </button>
       <button type="button" class="nav-item" data-sec="inbox" onclick="ADM.switchSec('inbox')">
-        <span>代辦預約與社群訂單</span>
+        <span>代辦事項</span>
         <span class="nav-count" id="navCntInbox">0</span>
       </button>
-      <button type="button" class="nav-item" data-sec="guides" onclick="ADM.switchSec('guides')">
-        <span>行前乾貨與隨身手冊</span>
-        <span class="nav-count" id="navCntGuides">0</span>
-      </button>
-      <button type="button" class="nav-item" data-sec="albums" onclick="ADM.switchSec('albums')">
-        <span>完團相簿與回憶短片</span>
-        <span class="nav-count" id="navCntAlbums">0</span>
-      </button>
-      <button type="button" class="nav-item" data-sec="line-poc" onclick="ADM.switchSec('line-poc')">
-        <span>LINE 雙向連動實測台</span>
-        <span class="nav-count" id="navCntLinePoc">0</span>
-      </button>
-      <button type="button" class="nav-item" data-sec="schedule" onclick="ADM.switchSec('schedule')">
-        <span>社群議題與成效看板</span>
-        <span class="nav-count" id="navCntPosts">0</span>
-      </button>
       <button type="button" class="nav-item" data-sec="customers" onclick="ADM.switchSec('customers')">
-        <span>客戶資料（個資加密）</span>
+        <span>客戶管理</span>
         <span class="nav-count" id="navCntCust">0</span>
       </button>
-      <button type="button" class="nav-item" data-sec="outreach" onclick="ADM.switchSec('outreach')">
-        <span>熟客到期與舊客喚醒</span>
-        <span class="nav-count" id="navCntOutreach">0</span>
+      <button type="button" class="nav-item" data-sec="schedule" onclick="ADM.switchSec('schedule')">
+        <span>社群管理</span>
+        <span class="nav-count" id="navCntPosts">0</span>
       </button>
       <button type="button" class="nav-item" id="navBtnAccounting" data-sec="accounting" onclick="ADM.switchSec('accounting')">
-        <span>日常收支與薪資損益</span>
-      </button>
-      <button type="button" class="nav-item" id="navBtnSiteSettings" data-sec="site-settings" onclick="ADM.switchSec('site-settings')">
-        <span>前台收費與標誌設定</span>
+        <span>財務管理</span>
       </button>
       <button type="button" class="nav-item" id="navBtnPermissions" data-sec="permissions" onclick="ADM.switchSec('permissions')">
-        <span>五角色權限與資安稽核</span>
+        <span>設定</span>
         <span class="nav-count" id="navCntAppr">0</span>
       </button>
     </aside>
@@ -152,14 +139,20 @@
             <div class="metric-note" id="ovMonthSub">含本月退佣與證件代辦收入</div>
           </div>
 
+          <div class="metric-box" onclick="ADM.switchSec('schedule')" style="cursor:pointer;">
+            <div class="metric-label">社群績效（觸及 / 轉換單數）</div>
+            <div class="metric-val" id="ovSocialReach">--</div>
+            <div class="metric-note" id="ovSocialSub">累計轉換：-- 單｜待回填：-- 篇</div>
+          </div>
+
           <div class="metric-box" onclick="ADM.switchSec('inbox')" style="cursor:pointer;">
-            <div class="metric-label">待處理官網免預付預約與私訊</div>
+            <div class="metric-label">待辦事項（預約・私訊・死線）</div>
             <div class="metric-val" id="ovPendingCount">-- 件</div>
             <div class="metric-note" id="ovPendingSub">確認機位或收件時間後對接官方 LINE</div>
           </div>
 
           <div class="metric-box" onclick="ADM.switchSec('itineraries')" style="cursor:pointer;">
-            <div class="metric-label">四階段行程與開團狀態</div>
+            <div class="metric-label">開團／代開團與官網上架</div>
             <div class="metric-val" id="ovPubStatus">-- 檔上架</div>
             <div class="metric-note" id="ovPassportAlertSub">護照半年內到期或待補：-- 位</div>
           </div>
@@ -188,6 +181,11 @@
            2. 行程與開團「四階段單線推進」整合中心（連動前台兩大專區）
            ================================================================== -->
       <section id="sec-itineraries" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('itineraries')">四階段開團與代開團</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('guides')">行前乾貨與隨身手冊</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('albums')">完團相簿與回憶短片</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>行程與開團四階段單線推進中心</h2>
@@ -659,12 +657,76 @@
             </table>
           </div>
         </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
            4. 社群議題與成效管理看板 (social_posts — 雙軸選題、家人把關、品牌圖卡 PNG、轉換歸因)
            ================================================================== -->
       <section id="sec-schedule" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('schedule')">社群議題看板與十頁圖卡</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('line-poc')">LINE 雙向連動實測台</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('albums')">完團相簿授權素材</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>社群議題與成效管理看板（雙軸選題・家人把關・品牌圖卡匯出）</h2>
@@ -1005,6 +1067,10 @@
            5. 客戶資料管理（護照號碼與身分證字號寫入 SQLite 全面採 ENCv1 加密）
            ================================================================== -->
       <section id="sec-customers" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('customers')">客戶資料與領隊出團偏好</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('outreach')">熟客到期與舊客喚醒</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>客戶資料管理與護照效期檢核（敏感個資加密保護）</h2>
@@ -1049,6 +1115,65 @@
                 </tr>
               </thead>
               <tbody id="admCustomersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
             </table>
           </div>
         </div>
@@ -1137,6 +1262,33 @@
           </div>
         </div>
 
+        <!-- 開團／代開團團員收款整合表（自動彙總 group_tours + group_orders） -->
+        <div class="card-box" style="margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">開團／代開團收款整合明細（自動同步團體訂單訂金與尾款）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">與「開團／代開團」模組即時連動，清楚掌握各團應收總額、已收金額與尚餘尾款；亦可直接於下方補登護照機票等其他收支。</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="ADM.goStage('recruiting')">前往開團梯次登記收款</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>團號與出發日</th>
+                  <th>團體名稱</th>
+                  <th>模式</th>
+                  <th class="num">報名訂單 / 人數</th>
+                  <th class="num">應收團費總額</th>
+                  <th class="num">累計已收金額</th>
+                  <th class="num">尚未收齊尾款</th>
+                </tr>
+              </thead>
+              <tbody id="admTourPaymentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- 會計總帳明細表 -->
         <div class="card-box">
           <div class="filter-bar">
@@ -1175,12 +1327,75 @@
             </table>
           </div>
         </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
            7. 前台常設收費與社群標誌設定專頁（嚴格鎖定僅 admin 專屬）
            ================================================================== -->
       <section id="sec-site-settings" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('permissions')">登入帳號與角色權限設定</button>
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('site-settings')">前台收費表與標誌設定</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>前台常設收費表、官方社群連結與五款品牌標誌設定（admin 專屬）</h2>
@@ -1290,12 +1505,75 @@
             </table>
           </div>
         </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
            8. 五角色權限控管、破底價簽核、員工帳號與資安稽核紀錄
            ================================================================== -->
       <section id="sec-permissions" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('permissions')">登入帳號與角色權限設定</button>
+          <button type="button" class="subnav-pill" id="subPillSiteSettings" onclick="ADM.switchSec('site-settings')">前台收費表與標誌設定</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>五種角色權限控管、破底價簽核匣與資安稽核中心</h2>
@@ -1473,12 +1751,76 @@
             </table>
           </div>
         </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
            8. 旅客行前乾貨與 VIP 互動隨身手冊（雙層級商業分流・防白嫖・促加購）
            ================================================================== -->
       <section id="sec-guides" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('itineraries')">四階段開團與代開團</button>
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('guides')">行前乾貨與隨身手冊</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('albums')">完團相簿與回憶短片</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>旅客行前乾貨與 VIP 多日互動隨身手冊</h2>
@@ -1623,12 +1965,75 @@
             </table>
           </div>
         </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
            9. 舊客簡訊喚醒 ＆ 熟客／證件到期主動推廣清單 (Module 3: Outreach)
            ================================================================== -->
       <section id="sec-outreach" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('customers')">客戶資料與領隊出團偏好</button>
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('outreach')">熟客到期與舊客喚醒</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>舊客簡訊喚醒 ＆ 熟客／證件到期主動推廣系統</h2>
@@ -1748,6 +2153,12 @@
            10. V4.5 完團本機 AI 自動篩片相簿與客製動態回憶短片管理 (tour_albums)
            ================================================================== -->
       <section id="sec-albums" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('itineraries')">四階段開團與代開團</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('guides')">行前乾貨與隨身手冊</button>
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('albums')">完團相簿與回憶短片</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('schedule')">返回社群議題看板</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>完團本機智慧篩片相簿與客製動態回憶短片（邊際雲端成本 NT$ 0 元）</h2>
@@ -1865,12 +2276,76 @@
             </table>
           </div>
         </div>
+
+        <!-- 領隊導遊出團／回國偏好紀錄（結合開團記錄） -->
+        <div class="card-box" style="margin-top:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.8rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <div>
+              <strong style="color:var(--ad-navy-dark);">領隊導遊出團與回國偏好紀錄（結合開團梯次・同步客戶檔案）</strong>
+              <div style="font-size:0.82rem; color:var(--ad-muted);">領隊（如哥哥）於帶團中或返台後可立即紀錄團員真實飲食、房型、行動與購物偏好，系統自動同步至該位客戶檔案，供下次精準推銷。</div>
+            </div>
+          </div>
+
+          <form onsubmit="ADM.submitTripPreference(event)" class="f-grid" style="background:#FAF7F2; border:1px solid var(--ad-line); padding:0.85rem; border-radius:4px; margin-bottom:0.9rem;">
+            <div class="f-field">
+              <label for="tpCustomerSelect">選擇客戶 *</label>
+              <select id="tpCustomerSelect" class="ctrl" required onchange="ADM.onTripPrefCustomerChange(this.value)"></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTourSelect">關聯開團／代開團梯次 *</label>
+              <select id="tpTourSelect" class="ctrl" required></select>
+            </div>
+            <div class="f-field">
+              <label for="tpTags">偏好標籤（逗號分隔）</label>
+              <input type="text" id="tpTags" class="ctrl" placeholder="例如：愛溫泉, 晚宴喜愛清酒, 重視照片" />
+            </div>
+            <div class="f-field">
+              <label for="tpDietary">飲食習慣／禁忌更新</label>
+              <input type="text" id="tpDietary" class="ctrl" placeholder="例如：不吃生冷刺身、長輩早齋" />
+            </div>
+            <div class="f-field">
+              <label for="tpRoom">房型與樓層偏好</label>
+              <input type="text" id="tpRoom" class="ctrl" placeholder="例如：指定洋室雙床房・靠近電梯" />
+            </div>
+            <div class="f-field">
+              <label for="tpMobility">體力與行動觀察</label>
+              <input type="text" id="tpMobility" class="ctrl" placeholder="例如：上下車需低階、偏好平緩行程" />
+            </div>
+            <div class="f-field full">
+              <label for="tpFeedback">回國回饋與下次推銷備註 *</label>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="tpFeedback" class="ctrl" style="flex:1; min-width:220px;" required placeholder="例如：對由布院溫泉滿意，口頭詢問明年春季北陸團" />
+                <button type="submit" class="btn btn-navy">儲存出團偏好並同步客戶卡</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>紀錄時間／領隊</th>
+                  <th>客戶姓名</th>
+                  <th>關聯團次</th>
+                  <th>偏好標籤與房型飲食</th>
+                  <th>行動觀察與回國推銷重點</th>
+                </tr>
+              </thead>
+              <tbody id="admTripNotesBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
            11. V4 LINE 官方帳號 Webhook 雙向連動 PoC 實測沙盒 (line_poc_logs)
            ================================================================== -->
       <section id="sec-line-poc" class="admin-section">
+        <div class="subnav-pills">
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('schedule')">社群議題看板與十頁圖卡</button>
+          <button type="button" class="subnav-pill active" onclick="ADM.switchSec('line-poc')">LINE 雙向連動實測台</button>
+          <button type="button" class="subnav-pill" onclick="ADM.switchSec('albums')">完團相簿授權素材</button>
+        </div>
         <div class="page-head">
           <div>
             <h2>LINE 官方帳號 Webhook 雙向連動實測台（免填金鑰即可現場互動體驗）</h2>
@@ -2859,8 +3334,25 @@
     </div>
   </div>
 
+  <nav class="mobile-pwa-nav" aria-label="手機版快捷導覽">
+    <button type="button" class="mnav-item active" data-sec="overview" onclick="ADM.switchSec('overview')">營運</button>
+    <button type="button" class="mnav-item" data-sec="itineraries" onclick="ADM.switchSec('itineraries')">開團</button>
+    <button type="button" class="mnav-item" data-sec="inbox" onclick="ADM.switchSec('inbox')">代辦</button>
+    <button type="button" class="mnav-item" data-sec="customers" onclick="ADM.switchSec('customers')">客戶</button>
+    <button type="button" class="mnav-item" data-sec="schedule" onclick="ADM.switchSec('schedule')">社群</button>
+    <button type="button" class="mnav-item" id="mnavAccounting" data-sec="accounting" onclick="ADM.switchSec('accounting')">財務</button>
+    <button type="button" class="mnav-item" id="mnavPermissions" data-sec="permissions" onclick="ADM.switchSec('permissions')">設定</button>
+  </nav>
+
   <div class="notice-stack" id="noticeStack"></div>
   <script src="/static/admin.js"></script>
   <script src="/static/social_kit_v2.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./static/sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

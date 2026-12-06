@@ -2,7 +2,13 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F3554" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="富元旅遊" />
+  <link rel="manifest" href="./static/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社 FUHYUAN TRAVEL｜1998 宜蘭羅東創立・日本慢旅與證件機票服務</title>
   <link rel="stylesheet" href="./static/storefront.css" />
   <script src="./static-demo-api.js"></script>
@@ -27,10 +33,10 @@
     <a href="./index.html">前台官網</a>
     <a href="./admin.html">後台 ERP</a>
     <a href="./proposal.html?code=ITN-JP-NGO05">行程建議書 PDF</a>
-    <a href="./guide.html?token=ejrarPV1w5671XiUH5Hhtsgo">隨身手冊</a>
-    <a href="./contract.html?token=55sQ65kSj57V1k8aasYI1Y76">電子契約</a>
-    <a href="./album.html?token=mwaG13EUlbgImd2AY9KtqA-j">完團回憶劇場</a>
-    <a href="./social-hub.html">社群管理總覽</a>
+    <a href="./guide.html?token=FPkjdsLPCVT20uW-e21X6WzZ">隨身手冊</a>
+    <a href="./contract.html?token=KtVp6CL_k_bODn5IazxRbpZV">電子契約</a>
+    <a href="./album.html?token=0dwCIcsLxcpzsSp60h80aMwd">完團回憶劇場</a>
+    <a href="https://ychuh.github.io/fuyuan-social-hub/" target="_blank">社群管理總覽</a>
     <a href="./brand/brand-showcase.html">品牌標誌</a>
     <button type="button" onclick="window.FuYuanStaticDemo && window.FuYuanStaticDemo.reset()">重置測試資料</button>
   </div>
@@ -388,5 +394,12 @@
   </footer>
 
   <script src="./static/storefront.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./static/sw.js").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

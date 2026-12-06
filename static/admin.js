@@ -244,7 +244,9 @@ const ADM = {
     const adminFlag = this.isAdmin();
 
     const navSite = document.getElementById("navBtnSiteSettings");
+    const subSite = document.getElementById("subPillSiteSettings");
     if (navSite) navSite.style.display = adminFlag ? "flex" : "none";
+    if (subSite) subSite.style.display = adminFlag ? "inline-flex" : "none";
 
     const payrollCard = document.getElementById("payrollCardBox");
     if (payrollCard) payrollCard.style.display = adminFlag ? "block" : "none";
@@ -384,8 +386,16 @@ const ADM = {
       return;
     }
     this.state.sec = sec;
-    document.querySelectorAll(".nav-item").forEach((b) => {
-      b.classList.toggle("active", b.dataset.sec === sec);
+    const parentMap = {
+      guides: "itineraries",
+      albums: "itineraries",
+      outreach: "customers",
+      "line-poc": "schedule",
+      "site-settings": "permissions",
+    };
+    const navSec = parentMap[sec] || sec;
+    document.querySelectorAll(".nav-item, .mnav-item").forEach((b) => {
+      b.classList.toggle("active", b.dataset.sec === navSec);
     });
     document.querySelectorAll(".admin-section").forEach((el) => {
       el.classList.toggle("active", el.id === `sec-${sec}`);
@@ -474,6 +484,16 @@ const ADM = {
         `本月退佣與證件代辦淨收：${this.fmt(mp.rebate_and_fee_total)}`;
     }
 
+    const soc = data.social_summary || {};
+    const ovSocReach = document.getElementById("ovSocialReach");
+    const ovSocSub = document.getElementById("ovSocialSub");
+    if (ovSocReach) {
+      ovSocReach.textContent = `${Number(soc.total_reach || 0).toLocaleString()} 次觸及`;
+    }
+    if (ovSocSub) {
+      ovSocSub.textContent = `累計轉換：${soc.total_conversions || 0} 單｜收藏互動：${soc.total_saves || 0}｜待回填：${soc.needs_7day_metrics || 0} 篇`;
+    }
+
     const pendingTotal = c.pending_web_bookings + c.unread_messages + (c.custom_inquiries_pending || 0);
     document.getElementById("ovPendingCount").textContent = `${pendingTotal} 件待辦`;
     document.getElementById("ovPendingSub").textContent =
@@ -542,6 +562,90 @@ const ADM = {
         </div>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   // =========================================================================
@@ -661,6 +765,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async promoteDraftToFeatured(id) {
@@ -1300,6 +1488,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async togglePublishTour(tid, newPub) {
@@ -1377,6 +1649,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async loadOperationsAnalytics() {
@@ -1411,6 +1767,90 @@ const ADM = {
         </tr>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async selectTour(id) {
@@ -1480,6 +1920,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   openPayLinkModal(orderId) {
@@ -1761,6 +2285,90 @@ const ADM = {
         </tr>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async updateRetailStatus(id, status) {
@@ -1835,6 +2443,90 @@ const ADM = {
         </div>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   selectMsg(id) {
@@ -1977,6 +2669,90 @@ const ADM = {
     sel.innerHTML = finalList
       .map((st) => `<option value="${this.esc(st)}" ${st === selectedVal ? "selected" : ""}>${this.esc(st)}</option>`)
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   resetSpForm() {
@@ -2187,6 +2963,90 @@ const ADM = {
         </div>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async adoptSuggestedTopic(idx, openInModal = false) {
@@ -3422,6 +4282,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async openCustomerModal(id = null) {
@@ -3542,6 +4486,90 @@ const ADM = {
         </tr>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   recalcBrotherIncome() {
@@ -3622,6 +4650,27 @@ const ADM = {
         `年度累計淨利 ${this.fmt(annual.pre_tax_net_profit)}（達成率 ${annual.target_achievement_pct}%）`;
     }
 
+    const tpBody = document.getElementById("admTourPaymentsBody");
+    if (tpBody) {
+      const tpRows = data.tour_payments_summary || [];
+      tpBody.innerHTML = tpRows.map((tp) => {
+        const bal = Number(tp.balance_due || 0);
+        return `
+        <tr>
+          <td>
+            <div style="font-weight:700;">${this.esc(tp.tour_code)}</div>
+            <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(tp.departure_date)}</div>
+          </td>
+          <td>${this.esc(tp.tour_name)}</td>
+          <td>${this.esc(tp.operation_mode || "自組團體")}</td>
+          <td class="num">${tp.order_count || 0} 單 / ${tp.total_pax || 0} 人</td>
+          <td class="num">${this.fmt(tp.total_receivable)}</td>
+          <td class="num" style="color:var(--ad-green); font-weight:700;">${this.fmt(tp.total_received)}</td>
+          <td class="num" style="color:${bal > 0 ? "var(--ad-terra)" : "var(--ad-muted)"}; font-weight:700;">${this.fmt(bal)}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="7" style="text-align:center; color:var(--ad-muted);">尚無開團收款資料</td></tr>`;
+    }
+
     document.getElementById("admAccountingBody").innerHTML = this.state.accounting
       .map((a) => {
         const inc = a.entry_type === "INCOME";
@@ -3648,6 +4697,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   syncAccCats(selected = null) {
@@ -3820,6 +4953,90 @@ const ADM = {
         </div>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async selectBrandLogo(logoFile) {
@@ -3894,6 +5111,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   recalcSrTotal() {
@@ -4007,6 +5308,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   openLowMarginRequestModal() {
@@ -4074,6 +5459,90 @@ const ADM = {
         </tr>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   openUserModal(uid = null) {
@@ -4159,6 +5628,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   // =========================================================================
@@ -4429,6 +5982,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   copyGuideShareLink(relPath) {
@@ -4575,6 +6212,90 @@ const ADM = {
         </tr>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async updateCustomInquiryStatus(id, status) {
@@ -4707,6 +6428,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   resetRoomingForm() {
@@ -5038,6 +6843,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async selectAlbumForDetail(albumId, rerenderRows = true) {
@@ -5101,6 +6990,90 @@ const ADM = {
         </tr>`;
       })
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async uploadBatchAlbumPhotos() {
@@ -5345,6 +7318,90 @@ const ADM = {
         </tr>`
       )
       .join("");
+    await this.loadCustomerTripNotes();
+  },
+
+  async loadCustomerTripNotes() {
+    const custSel = document.getElementById("tpCustomerSelect");
+    const tourSel = document.getElementById("tpTourSelect");
+    if (custSel && this.state.customers) {
+      const prevC = custSel.value;
+      custSel.innerHTML = `<option value="">-- 請選擇客戶 --</option>` +
+        this.state.customers.map((c) => `<option value="${c.id}">${this.esc(c.name)}（${this.esc(c.phone)}）</option>`).join("");
+      if (prevC) custSel.value = prevC;
+    }
+    if (tourSel && this.state.tours) {
+      const prevT = tourSel.value;
+      tourSel.innerHTML = `<option value="">-- 請選擇開團／代開團梯次 --</option>` +
+        this.state.tours.map((t) => `<option value="${this.esc(t.tour_code)}">${this.esc(t.tour_code)}｜${this.esc(t.tour_name)}</option>`).join("");
+      if (prevT) tourSel.value = prevT;
+    }
+    const data = await this.api("/api/customer-trip-notes");
+    this.state.tripNotes = data.items || [];
+    const tbody = document.getElementById("admTripNotesBody");
+    if (!tbody) return;
+    tbody.innerHTML = this.state.tripNotes.map((n) => `
+      <tr>
+        <td>
+          <div>${this.esc(n.recorded_at)}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.guide_name)}</div>
+        </td>
+        <td style="font-weight:700;">${this.esc(n.customer_name)}</td>
+        <td>
+          <div style="font-weight:600;">${this.esc(n.tour_code || "--")}</div>
+          <div style="font-size:0.78rem; color:var(--ad-muted);">${this.esc(n.tour_name)}</div>
+        </td>
+        <td style="max-width:250px;">
+          <div style="font-size:0.82rem; color:var(--ad-navy-dark); font-weight:600;">${this.esc(n.preference_tags || "一般")}</div>
+          <div style="font-size:0.8rem;">飲食：${this.esc(n.dietary_note || "無")} ｜ 房型：${this.esc(n.room_note || "標準")}</div>
+        </td>
+        <td style="max-width:260px;">
+          <div style="font-size:0.8rem; color:var(--ad-terra);">${this.esc(n.mobility_note || "行動自如")}</div>
+          <div style="font-size:0.82rem;">${this.esc(n.trip_feedback)}</div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center; color:var(--ad-muted);">尚無出團偏好紀錄</td></tr>`;
+  },
+
+  onTripPrefCustomerChange(cid) {
+    const c = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    if (!c) return;
+    const dEl = document.getElementById("tpDietary");
+    const mEl = document.getElementById("tpMobility");
+    if (dEl && !dEl.value) dEl.value = c.dietary_notes || "";
+    if (mEl && !mEl.value) mEl.value = c.mobility_notes || "";
+  },
+
+  async submitTripPreference(e) {
+    e.preventDefault();
+    const cid = document.getElementById("tpCustomerSelect").value;
+    const tcode = document.getElementById("tpTourSelect").value;
+    const cust = (this.state.customers || []).find((x) => String(x.id) === String(cid));
+    const tour = (this.state.tours || []).find((x) => x.tour_code === tcode);
+    if (!cust) {
+      this.notify("請選擇客戶。");
+      return;
+    }
+    await this.api("/api/customer-trip-notes", {
+      method: "POST",
+      body: JSON.stringify({
+        customer_id: Number(cid),
+        customer_name: cust.name,
+        tour_code: tcode,
+        tour_name: tour ? tour.tour_name : "",
+        preference_tags: document.getElementById("tpTags").value.trim(),
+        dietary_note: document.getElementById("tpDietary").value.trim(),
+        room_note: document.getElementById("tpRoom").value.trim(),
+        mobility_note: document.getElementById("tpMobility").value.trim(),
+        trip_feedback: document.getElementById("tpFeedback").value.trim(),
+        sync_to_customer: true,
+      }),
+    });
+    document.getElementById("tpTags").value = "";
+    document.getElementById("tpRoom").value = "";
+    document.getElementById("tpFeedback").value = "";
+    this.notify("已儲存出團偏好紀錄並同步更新至客戶檔案。");
+    await this.loadCustomers();
   },
 
   async saveB2bComparison(e) {

@@ -582,8 +582,30 @@
     }
     if (path === "/api/analytics/operations") return jsonResp(_state.analytics_operations);
 
-    // --- CUSTOMERS, MESSAGES, RETAIL, INQUIRIES ---
+    // --- CUSTOMERS, TRIP NOTES, MESSAGES, RETAIL, INQUIRIES ---
     if (path === "/api/customers" && method === "GET") return jsonResp(_state.customers);
+    if (path === "/api/customer-trip-notes" && method === "GET") return jsonResp(_state.customer_trip_notes || { ok: true, items: [] });
+    if (path === "/api/customer-trip-notes" && method === "POST") {
+      if (!_state.customer_trip_notes) _state.customer_trip_notes = { ok: true, items: [] };
+      var tnl = _state.customer_trip_notes.items;
+      var ntn = Object.assign({
+        id: nextId(tnl),
+        guide_name: (user && user.display_name) || "陳導遊（哥哥・日本線領隊）",
+        recorded_at: nowStr()
+      }, body);
+      tnl.unshift(ntn);
+      if (body.customer_id && body.sync_to_customer !== false) {
+        var cMatch = (_state.customers.items || []).find(function (x) { return Number(x.id) === Number(body.customer_id); });
+        if (cMatch) {
+          if (body.dietary_note) cMatch.dietary_notes = body.dietary_note;
+          if (body.mobility_note) cMatch.mobility_notes = body.mobility_note;
+          if (body.preference_tags) cMatch.tags = ((cMatch.tags || "") + "," + body.preference_tags).replace(/^,|,$/g, "");
+          cMatch.updated_at = nowStr();
+        }
+      }
+      saveState();
+      return jsonResp({ ok: true, item: ntn }, 201);
+    }
     if (path === "/api/customers" && method === "POST") {
       var cl = _state.customers.items;
       var nc = Object.assign({ id: nextId(cl), updated_at: nowStr() }, body);
