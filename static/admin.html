@@ -7,16 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="富元營運" />
-  <link rel="manifest" href="./static/manifest.webmanifest" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社營運與官網上架管理後台｜交觀甲第 5968 號</title>
   <link rel="stylesheet" href="/static/admin.css" />
 </head>
 <body>
-  <!-- ======================================================================
-       資安第一道防線：後台個人帳號密碼雜湊登入遮罩 (PBKDF2 + HttpOnly Session)
-       ====================================================================== -->
-  <div class="login-overlay" id="loginOverlay">
+  <!-- 測試與免登入階段：預設不顯示登入遮罩，直接以管理員身分進入系統（可由右上角切換角色實測權限） -->
+  <div class="login-overlay hidden" id="loginOverlay" style="display:none;">
     <div class="login-card">
       <div class="login-head">
         <img id="loginBrandLogo" src="/brand-logo.svg" alt="富元旅行社標誌" class="login-logo" />
@@ -63,12 +61,12 @@
         <span id="topUserBadge" style="font-weight:700; color:#FFF;">尚未登入</span>
       </div>
       <div class="role-box" id="devQuickSwitchWrap" style="display:none;">
-        <label for="devRoleQuickSelect">本機切換角色實測：</label>
+        <label for="devRoleQuickSelect">切換角色：</label>
         <select id="devRoleQuickSelect" class="role-select" onchange="ADM.quickSwitchDevRole(this.value)"></select>
       </div>
-      <button type="button" id="btnAdminLarge" class="top-btn" onclick="ADM.toggleLargeMode()">大字顯示模式</button>
-      <a href="/" target="_blank" class="top-btn">開啟前台官網 (/)</a>
-      <button type="button" class="top-btn" onclick="ADM.logout()">安全登出</button>
+      <button type="button" id="btnAdmInstallPwa" class="top-btn" onclick="admInstallPwa()">安裝到手機</button>
+      <button type="button" id="btnAdminLarge" class="top-btn" onclick="ADM.toggleLargeMode()">大字顯示</button>
+      <a href="/" target="_blank" class="top-btn">開啟前台官網</a>
     </div>
   </header>
 
@@ -3348,9 +3346,22 @@
   <script src="/static/admin.js"></script>
   <script src="/static/social_kit_v2.js"></script>
   <script>
+    var _admDeferredPwaPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      _admDeferredPwaPrompt = e;
+    });
+    function admInstallPwa() {
+      if (_admDeferredPwaPrompt) {
+        _admDeferredPwaPrompt.prompt();
+        _admDeferredPwaPrompt.userChoice.finally(function () { _admDeferredPwaPrompt = null; });
+      } else {
+        alert("後台 WebApp 安裝方式：\n・iPhone (Safari)：點選下方「分享」圖示 ➔ 選擇「加入主畫面」\n・Android (Chrome)：點選右上角選單 ➔ 選擇「安裝應用程式」或「加到主畫面」");
+      }
+    }
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./static/sw.js").catch(function () {});
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
   </script>

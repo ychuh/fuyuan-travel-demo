@@ -1,7 +1,7 @@
 {
-  "name": "富元旅行社 營運管理與官方系統",
-  "short_name": "富元旅遊",
-  "description": "富元旅行社有限公司（交觀甲第 5968 號）羅東門市官方網站與行動營運管理 PWA",
+  "name": "富元旅行社 營運管理系統",
+  "short_name": "富元營運",
+  "description": "富元旅行社有限公司（交觀甲第 5968 號）羅東門市行動營運管理 WebApp",
   "start_url": "./admin.html",
   "scope": "./",
   "display": "standalone",

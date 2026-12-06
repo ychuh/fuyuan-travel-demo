@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="富元旅遊" />
-  <link rel="manifest" href="./static/manifest-storefront.webmanifest" />
+  <link rel="manifest" href="./manifest-storefront.webmanifest" />
   <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社 FUHYUAN TRAVEL｜1998 宜蘭羅東創立・日本慢旅與證件機票服務</title>
   <link rel="stylesheet" href="/static/storefront.css" />
@@ -365,6 +365,14 @@
     </div>
   </footer>
 
+  <nav class="sf-mobile-nav" aria-label="手機版快捷導覽">
+    <a href="#departures">確定開團</a>
+    <a href="#itineraries">日本精選</a>
+    <a href="#custom-group">獨立包團</a>
+    <a href="#passport-services">辦證機票</a>
+    <a href="https://page.line.me/rcl4844i" target="_blank" rel="noopener noreferrer" class="sf-mnav-line">官方 LINE</a>
+  </nav>
+
   <script src="/static/storefront.js"></script>
   <script>
     var _deferredPwaPrompt = null;
@@ -382,7 +390,7 @@
     }
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./static/sw.js").catch(function () {});
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
   </script>

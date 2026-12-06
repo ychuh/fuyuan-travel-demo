@@ -1,8 +1,8 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "fuyuan_static_demo_v2";
-  var SESSION_KEY = "fuyuan_static_session_v2";
+  var STORAGE_KEY = "fuyuan_static_demo_v3";
+  var SESSION_KEY = "fuyuan_static_session_v3";
   var ADMIN_ONLY_NOTICE = "權限不足：此操作僅限管理員（admin：老闆・爸爸・哥哥）執行";
 
   var DEMO_PASSWORDS = {
@@ -75,16 +75,14 @@
   function getSessionUser() {
     try {
       var raw = localStorage.getItem(SESSION_KEY);
-      if (raw === "LOGGED_OUT") return null;
-      if (raw) return JSON.parse(raw);
+      if (raw && raw !== "LOGGED_OUT") return JSON.parse(raw);
     } catch (e) {}
     return DEMO_USERS.admin;
   }
 
   function setSessionUser(u) {
     try {
-      if (u) localStorage.setItem(SESSION_KEY, JSON.stringify(u));
-      else localStorage.setItem(SESSION_KEY, "LOGGED_OUT");
+      localStorage.setItem(SESSION_KEY, JSON.stringify(u || DEMO_USERS.admin));
     } catch (e) {}
   }
 
@@ -190,17 +188,18 @@
     // --- AUTH ---
     if (path === "/api/auth/status") {
       return jsonResp({
-        authenticated: !!user,
-        user: user,
+        ok: true,
+        authenticated: true,
+        user: user || DEMO_USERS.admin,
         csrf_token: "static-demo-csrf-token",
         production_mode: false,
-        demo_hint_enabled: true,
-        role_accounts: Object.keys(DEMO_USERS).map(function (k) {
+        dev_local_hint: true,
+        test_accounts: Object.keys(DEMO_USERS).map(function (k) {
           return {
             username: DEMO_USERS[k].username,
             role: DEMO_USERS[k].role,
             display_name: DEMO_USERS[k].display_name,
-            demo_password: DEMO_PASSWORDS[k]
+            password: DEMO_PASSWORDS[k]
           };
         })
       });

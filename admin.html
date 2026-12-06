@@ -7,45 +7,48 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="富元營運" />
-  <link rel="manifest" href="./static/manifest.webmanifest" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./static/icons/icon-192.png" />
   <title>富元旅行社營運與官網上架管理後台｜交觀甲第 5968 號</title>
-  <link rel="stylesheet" href="./static/admin.css" />
-  <script src="./static-demo-api.js"></script>
+  <link rel="stylesheet" href="./static/admin.css?v=3" />
+  <script src="./static-demo-api.js?v=3"></script>
 </head>
 <body>
 
 <style>
   #fyStaticDemoBar {
-    background: #092238; color: #FAF7F2; padding: 8px 14px; font-size: 13px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #092238; color: #FAF7F2; padding: 6px 12px; font-size: 12.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     flex-wrap: wrap; border-bottom: 2px solid #C88A36; font-family: "Noto Sans TC", sans-serif;
   }
-  #fyStaticDemoBar .fy-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  #fyStaticDemoBar a { color: #FAF7F2; text-decoration: none; padding: 3px 8px; border: 1px solid rgba(255,255,255,0.24); border-radius: 4px; }
+  #fyStaticDemoBar .fy-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #fyStaticDemoBar a { color: #FAF7F2; text-decoration: none; padding: 3px 7px; border: 1px solid rgba(255,255,255,0.24); border-radius: 4px; white-space: nowrap; }
   #fyStaticDemoBar a:hover { background: #C88A36; color: #092238; border-color: #C88A36; }
-  #fyStaticDemoBar button { background: #B84A27; color: #FFF; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #fyStaticDemoBar button { background: #B84A27; color: #FFF; border: none; padding: 3px 9px; border-radius: 4px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+  @media (max-width: 768px) {
+    #fyStaticDemoBar { padding: 5px 8px; font-size: 11.5px; gap: 5px; }
+    #fyStaticDemoBar .fy-title { display: none; }
+    #fyStaticDemoBar .fy-links { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  }
   @media print { #fyStaticDemoBar { display: none !important; } }
 </style>
 <div id="fyStaticDemoBar">
-  <strong>富元靜態測試環境（資料存於本機瀏覽器）</strong>
+  <strong class="fy-title">富元測試切換列（免登入）</strong>
   <div class="fy-links">
     <a href="./index.html">前台官網</a>
     <a href="./admin.html">後台 ERP</a>
-    <a href="./proposal.html?code=ITN-JP-NGO05">行程建議書 PDF</a>
+    <a href="./proposal.html?code=ITN-JP-NGO05">行程建議書</a>
     <a href="./guide.html?token=FPkjdsLPCVT20uW-e21X6WzZ">隨身手冊</a>
     <a href="./contract.html?token=KtVp6CL_k_bODn5IazxRbpZV">電子契約</a>
-    <a href="./album.html?token=0dwCIcsLxcpzsSp60h80aMwd">完團回憶劇場</a>
-    <a href="https://ychuh.github.io/fuyuan-social-hub/" target="_blank">社群管理總覽</a>
+    <a href="./album.html?token=0dwCIcsLxcpzsSp60h80aMwd">完團相簿</a>
+    <a href="https://ychuh.github.io/fuyuan-social-hub/" target="_blank">社群管理</a>
     <a href="./brand/brand-showcase.html">品牌標誌</a>
-    <button type="button" onclick="window.FuYuanStaticDemo && window.FuYuanStaticDemo.reset()">重置測試資料</button>
+    <button type="button" onclick="window.FuYuanStaticDemo && window.FuYuanStaticDemo.reset()">重置資料</button>
   </div>
 </div>
 
-  <!-- ======================================================================
-       資安第一道防線：後台個人帳號密碼雜湊登入遮罩 (PBKDF2 + HttpOnly Session)
-       ====================================================================== -->
-  <div class="login-overlay" id="loginOverlay">
+  <!-- 測試與免登入階段：預設不顯示登入遮罩，直接以管理員身分進入系統（可由右上角切換角色實測權限） -->
+  <div class="login-overlay hidden" id="loginOverlay" style="display:none;">
     <div class="login-card">
       <div class="login-head">
         <img id="loginBrandLogo" src="./brand/logo-1998-gold-revival.svg" alt="富元旅行社標誌" class="login-logo" />
@@ -92,12 +95,12 @@
         <span id="topUserBadge" style="font-weight:700; color:#FFF;">尚未登入</span>
       </div>
       <div class="role-box" id="devQuickSwitchWrap" style="display:none;">
-        <label for="devRoleQuickSelect">本機切換角色實測：</label>
+        <label for="devRoleQuickSelect">切換角色：</label>
         <select id="devRoleQuickSelect" class="role-select" onchange="ADM.quickSwitchDevRole(this.value)"></select>
       </div>
-      <button type="button" id="btnAdminLarge" class="top-btn" onclick="ADM.toggleLargeMode()">大字顯示模式</button>
-      <a href="./index.html" target="_blank" class="top-btn">開啟前台官網 (/)</a>
-      <button type="button" class="top-btn" onclick="ADM.logout()">安全登出</button>
+      <button type="button" id="btnAdmInstallPwa" class="top-btn" onclick="admInstallPwa()">安裝到手機</button>
+      <button type="button" id="btnAdminLarge" class="top-btn" onclick="ADM.toggleLargeMode()">大字顯示</button>
+      <a href="./index.html" target="_blank" class="top-btn">開啟前台官網</a>
     </div>
   </header>
 
@@ -3374,12 +3377,25 @@
   </nav>
 
   <div class="notice-stack" id="noticeStack"></div>
-  <script src="./static/admin.js"></script>
-  <script src="./static/social_kit_v2.js"></script>
+  <script src="./static/admin.js?v=3"></script>
+  <script src="./static/social_kit_v2.js?v=3"></script>
   <script>
+    var _admDeferredPwaPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      _admDeferredPwaPrompt = e;
+    });
+    function admInstallPwa() {
+      if (_admDeferredPwaPrompt) {
+        _admDeferredPwaPrompt.prompt();
+        _admDeferredPwaPrompt.userChoice.finally(function () { _admDeferredPwaPrompt = null; });
+      } else {
+        alert("後台 WebApp 安裝方式：\n・iPhone (Safari)：點選下方「分享」圖示 ➔ 選擇「加入主畫面」\n・Android (Chrome)：點選右上角選單 ➔ 選擇「安裝應用程式」或「加到主畫面」");
+      }
+    }
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./static/sw.js").catch(function () {});
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
   </script>

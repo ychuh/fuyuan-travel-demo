@@ -1278,7 +1278,20 @@ table.data-table tr:hover td {
   color: #FFFFFF;
 }
 
-/* 手機 PWA 底部導覽列 */
+/* 手機 PWA 底部導覽列與全站零水平溢出強化 */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.admin-main, .card-box {
+  min-width: 0;
+}
+
+.table-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
 .mobile-pwa-nav {
   display: none;
 }
@@ -1291,12 +1304,23 @@ table.data-table tr:hover td {
     grid-template-columns: 1fr !important;
   }
   .admin-main {
-    padding: 0.85rem 0.75rem 5.2rem !important;
+    padding: 0.85rem 0.75rem 5.4rem !important;
+    max-width: 100vw;
   }
   .admin-topbar {
     padding: 0.55rem 0.75rem;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.45rem;
+  }
+  .topbar-logo {
+    width: 34px;
+    height: 34px;
+  }
+  .topbar-title {
+    font-size: 0.95rem;
+  }
+  .topbar-sub {
+    display: none;
   }
   .topbar-actions {
     width: 100%;
@@ -1304,8 +1328,38 @@ table.data-table tr:hover td {
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .metrics-grid, .metrics-grid.five, .f-grid {
+  .role-box {
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+  }
+  .role-select {
+    max-width: 190px;
+    font-size: 0.78rem;
+  }
+  .page-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+  .page-head h1 {
+    font-size: 1.25rem;
+  }
+  .action-row, .filter-bar, .filter-inputs {
+    width: 100%;
+  }
+  .card-box {
+    padding: 0.85rem 0.8rem;
+  }
+  .metrics-grid, .metrics-grid.five, .f-grid, .two-col, .three-col {
     grid-template-columns: 1fr !important;
+  }
+  .modal-panel, .modal-panel.wide {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    max-height: 90vh !important;
+  }
+  .modal-content {
+    padding: 0.85rem !important;
   }
   .btn, .top-btn, .ctrl {
     min-height: 40px;
@@ -1326,8 +1380,8 @@ table.data-table tr:hover td {
     border: none;
     background: transparent;
     color: #CBD6E2;
-    padding: 0.65rem 0.15rem;
-    font-size: 0.78rem;
+    padding: 0.65rem 0.1rem;
+    font-size: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     min-height: 50px;

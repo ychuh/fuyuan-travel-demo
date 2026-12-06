@@ -1,0 +1,26 @@
+{
+  "name": "富元旅行社 營運管理系統",
+  "short_name": "富元營運",
+  "description": "富元旅行社有限公司（交觀甲第 5968 號）羅東門市行動營運管理 WebApp",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#0F3554",
+  "lang": "zh-Hant-TW",
+  "icons": [
+    {
+      "src": "./static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

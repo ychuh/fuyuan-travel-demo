@@ -130,6 +130,9 @@ const ADM = {
     if (data.authenticated && data.user) {
       this.onLoginSuccess(data.user, data.csrf_token);
       await this.refreshAll();
+    } else if (this.state.devLocalHint && this.state.testAccounts.length) {
+      const defAcc = this.state.testAccounts.find((a) => a.username === "admin") || this.state.testAccounts[0];
+      await this.loginWithCreds(defAcc.username, defAcc.password);
     } else {
       this.showLoginGate();
     }
@@ -168,15 +171,26 @@ const ADM = {
   },
 
   showLoginGate(errMsg = "") {
+    if (this.state.devLocalHint && this.state.testAccounts.length) {
+      const defAcc = this.state.testAccounts.find((a) => a.username === "admin") || this.state.testAccounts[0];
+      this.loginWithCreds(defAcc.username, defAcc.password);
+      return;
+    }
     this.state.authenticated = false;
-    document.getElementById("loginOverlay").classList.remove("hidden");
+    const ov = document.getElementById("loginOverlay");
+    if (ov) {
+      ov.style.display = "flex";
+      ov.classList.remove("hidden");
+    }
     const errBox = document.getElementById("loginErrorBox");
-    if (errMsg) {
-      errBox.textContent = errMsg;
-      errBox.classList.add("show");
-    } else {
-      errBox.textContent = "";
-      errBox.classList.remove("show");
+    if (errBox) {
+      if (errMsg) {
+        errBox.textContent = errMsg;
+        errBox.classList.add("show");
+      } else {
+        errBox.textContent = "";
+        errBox.classList.remove("show");
+      }
     }
   },
 
@@ -186,10 +200,15 @@ const ADM = {
     this.state.role = user.role;
     this.state.csrfToken = csrfToken || "";
 
-    document.getElementById("loginOverlay").classList.add("hidden");
-    document.getElementById("loginErrorBox").classList.remove("show");
+    const ov = document.getElementById("loginOverlay");
+    if (ov) {
+      ov.classList.add("hidden");
+      ov.style.display = "none";
+    }
+    const errBox = document.getElementById("loginErrorBox");
+    if (errBox) errBox.classList.remove("show");
     document.getElementById("topUserBadge").textContent =
-      `登入身分：${user.display_name} [${user.role}]`;
+      `${user.display_name}`;
 
     const quickSel = document.getElementById("devRoleQuickSelect");
     if (quickSel) quickSel.value = user.username;

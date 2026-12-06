@@ -883,3 +883,183 @@ table.site-table tr:last-child td {
   padding: 0.85rem 1rem;
   font-size: 0.86rem;
 }
+
+/* =====================================================================
+   前台手機響應式 + PWA WebApp 底部導覽列（零水平捲軸）
+   ===================================================================== */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.clean-table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+.sf-mobile-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .header-wrap {
+    padding: 0.6rem 0.9rem;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-name-zh {
+    font-size: 1.05rem;
+  }
+  .brand-name-en {
+    font-size: 0.62rem;
+  }
+  .site-nav {
+    display: none;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .social-btn-group {
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .social-vec-btn {
+    padding: 0.35rem 0.58rem;
+    font-size: 0.78rem;
+    min-height: 36px;
+  }
+  .btn-text-size {
+    min-height: 36px;
+    padding: 0.35rem 0.62rem;
+    font-size: 0.78rem;
+  }
+  .hero-section {
+    padding: 1.5rem 0.95rem 1.75rem;
+    gap: 1.25rem;
+  }
+  .hero-title {
+    font-size: 1.62rem;
+    line-height: 1.35;
+  }
+  .hero-lead {
+    font-size: 0.94rem;
+  }
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-cta-row a {
+    text-align: center;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .store-trust-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .trust-item strong {
+    font-size: 0.95rem;
+  }
+  .trust-item span {
+    font-size: 0.7rem;
+  }
+  .content-section {
+    padding: 1.75rem 0.95rem;
+  }
+  .section-title {
+    font-size: 1.32rem;
+  }
+  .card-content {
+    padding: 1.05rem 1rem 1.15rem;
+  }
+  .card-title {
+    font-size: 1.12rem;
+  }
+  .card-footer-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+  .sf-combo-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+  .sf-filter-selects {
+    width: 100%;
+  }
+  .sf-filter-selects .form-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .custom-group-card,
+  .booking-form-card {
+    padding: 1.15rem 1rem;
+  }
+  .sf-modal {
+    width: 96vw;
+    max-width: 96vw;
+    max-height: 90vh;
+  }
+  .sf-modal-body {
+    padding: 1rem;
+  }
+  .floating-social-dock {
+    display: none;
+  }
+  .site-footer {
+    padding: 1.75rem 0.95rem 5.4rem;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .footer-inner > div:last-child {
+    text-align: left !important;
+  }
+  .footer-inner .social-btn-group {
+    justify-content: flex-start !important;
+  }
+  .sf-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    background: #092238;
+    border-top: 2px solid #C88A36;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .sf-mobile-nav a {
+    color: #FAF7F2;
+    text-decoration: none;
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.72rem 0.2rem;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sf-mobile-nav a.sf-mnav-line {
+    background: #1E6F50;
+    color: #FFFFFF;
+  }
+}
+
+@media print {
+  .sf-mobile-nav, .floating-social-dock {
+    display: none !important;
+  }
+}
